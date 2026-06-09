@@ -1,0 +1,2851 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Unit 4｜失物招領偵探</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900;1000&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#fffbf0;
+  --surface:#ffffff;
+  --card:#ffffff;
+  --border:#e8d5f5;
+  --ink:#1a1040;
+  --muted:#7c6f9a;
+  --blue:#4f7fff;
+  --cyan:#00c8e0;
+  --green:#22c55e;
+  --orange:#ff7a2f;
+  --red:#ff4d6d;
+  --purple:#8b5cf6;
+  --yellow:#fbbf24;
+  --pink:#f472b6;
+  --accent-glow:rgba(79,127,255,0.25);
+  --radius:20px;
+  --font-display:'Nunito',sans-serif;
+  --font-body:'Noto Sans TC',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--ink);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Cheerful polka-dot background */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 0% 0%,rgba(255,122,47,.10),transparent 50%),
+    radial-gradient(ellipse 60% 50% at 100% 0%,rgba(139,92,246,.10),transparent 50%),
+    radial-gradient(ellipse 50% 40% at 50% 100%,rgba(0,200,224,.08),transparent 60%);
+  pointer-events:none;
+  z-index:0;
+}
+
+/* ─── HEADER ─── */
+header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(255,251,240,.92);
+  backdrop-filter:blur(20px);
+  border-bottom:2px solid #f3d9ff;
+}
+.top{
+  max-width:1160px;margin:auto;
+  padding:12px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  flex-wrap:wrap;
+}
+.brand{
+  font-family:var(--font-display);
+  font-weight:1000;font-size:20px;
+  display:flex;align-items:center;gap:10px;
+  color:#2d1b69;
+  white-space:nowrap;
+}
+.badge{
+  background:linear-gradient(135deg,var(--orange),var(--pink));
+  color:#fff;padding:5px 12px;border-radius:999px;
+  font-size:13px;font-weight:900;
+  box-shadow:0 4px 16px rgba(255,122,47,.35);
+}
+nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{
+  color:#5b4b8a;border:2px solid #e8d5f5;
+  background:#fff;
+  padding:6px 12px;border-radius:999px;
+  text-decoration:none;white-space:nowrap;
+  font-weight:900;font-size:13px;
+  font-family:var(--font-display);
+  transition:.15s;
+}
+nav a:hover{color:#fff;border-color:var(--purple);background:var(--purple)}
+
+/* Progress bar */
+.global-progress{
+  height:5px;background:#f3d9ff;
+  position:relative;overflow:hidden;
+}
+.global-bar{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--orange),var(--pink),var(--purple));
+  transition:.35s ease;
+  box-shadow:0 0 10px rgba(244,114,182,.5);
+}
+
+/* ─── LAYOUT ─── */
+main{max-width:1160px;margin:auto;padding:28px 20px 100px;position:relative;z-index:1}
+section{scroll-margin-top:80px;margin:20px 0}
+
+.panel{
+  background:#fff;
+  border:2px solid #e8d5f5;
+  border-radius:var(--radius);
+  padding:28px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 4px 24px rgba(139,92,246,.08);
+}
+.panel::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 40% at 0% 0%,rgba(255,122,47,.04),transparent);
+  pointer-events:none;
+}
+
+.hero{
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:20px;align-items:stretch;
+  min-height:70vh;
+}
+
+h1{font-family:var(--font-display);font-size:clamp(36px,6vw,68px);font-weight:1000;letter-spacing:-2px;line-height:1.1;margin-bottom:16px}
+h2{font-family:var(--font-display);font-size:clamp(24px,4vw,40px);font-weight:900;margin-bottom:12px}
+h3{font-family:var(--font-display);font-size:20px;font-weight:900;margin-bottom:10px}
+
+.subtitle{color:#5b4b8a;font-size:17px;font-weight:700;margin-bottom:16px}
+.stage-title{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+.stage-badge{
+  background:linear-gradient(135deg,#f5f0ff,#fce7f3);border:2px solid #e8d5f5;
+  color:#5b21b6;
+  padding:7px 14px;border-radius:999px;
+  font-size:13px;font-weight:900;white-space:nowrap;margin-top:6px;
+  font-family:var(--font-display);
+}
+
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.col-3{grid-column:span 3}.col-4{grid-column:span 4}
+.col-6{grid-column:span 6}.col-8{grid-column:span 8}
+.col-12{grid-column:span 12}
+
+/* ─── RULE CARD ─── */
+.rule-card{
+  background:linear-gradient(135deg,#1a1040,#2d1b69);
+  border:2px solid #4f7fff;
+  border-radius:18px;padding:20px;
+  font-family:var(--font-display);
+  font-weight:900;font-size:22px;
+  line-height:1.6;color:#e0d7ff;
+  position:relative;overflow:hidden;
+  margin-bottom:12px;
+  box-shadow:0 8px 24px rgba(79,127,255,.2);
+}
+.rule-card::before{
+  content:'';position:absolute;
+  top:-30px;right:-30px;
+  width:120px;height:120px;
+  background:radial-gradient(circle,rgba(139,92,246,.3),transparent 70%);
+}
+.rule-card small{display:block;color:#a78bfa;font-size:15px;margin-top:8px;font-weight:700}
+
+/* ─── BUTTONS ─── */
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button,.btn{
+  border:0;cursor:pointer;
+  font-family:var(--font-display);font-weight:900;font-size:15px;
+  padding:10px 18px;border-radius:14px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:.15s;text-decoration:none;
+}
+button.primary,.btn.primary{
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  color:#fff;
+  box-shadow:0 6px 20px rgba(79,127,255,.35);
+}
+button.primary:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(79,127,255,.45)}
+button.secondary{
+  background:#f5f0ff;color:#5b4b8a;
+  border:2px solid #e8d5f5;
+}
+button.secondary:hover{color:var(--purple);border-color:var(--purple);background:#ede8ff}
+button.green{background:linear-gradient(135deg,#16a34a,var(--green));color:#fff;box-shadow:0 4px 14px rgba(34,197,94,.35)}
+button.orange{background:linear-gradient(135deg,#ea580c,var(--orange));color:#fff}
+button.speak-btn{
+  background:linear-gradient(135deg,var(--purple),var(--pink));
+  color:#fff;padding:8px 14px;font-size:13px;
+  box-shadow:0 4px 12px rgba(139,92,246,.3);
+}
+button:active{transform:scale(.96)}
+
+/* ─── MISSION ICONS ─── */
+.big-mission{
+  background:linear-gradient(135deg,#fff7ed,#fef3c7);
+  border:2px solid #fcd34d;
+  border-radius:18px;padding:18px;
+  font-family:var(--font-display);font-size:20px;font-weight:1000;
+  color:#92400e;margin:18px 0;
+}
+.mission-icons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.mission-icons div{
+  background:linear-gradient(135deg,#f5f0ff,#fce7f3);
+  border:2px solid #e8d5f5;
+  border-radius:16px;padding:14px;
+  font-size:16px;font-weight:900;text-align:center;
+  font-family:var(--font-display);
+  color:var(--ink);
+  transition:.15s;
+}
+.mission-icons div:hover{border-color:var(--purple);transform:translateY(-2px);box-shadow:0 6px 16px rgba(139,92,246,.15)}
+
+/* ─── PROGRESS (local) ─── */
+.progress-wrap{
+  background:#f5f0ff;border:2px solid #e8d5f5;
+  border-radius:16px;padding:14px;margin-top:14px;
+}
+.progress-label{font-size:13px;color:#5b4b8a;font-weight:700;margin-bottom:8px;font-family:var(--font-display)}
+.progress-track{height:14px;background:#e8d5f5;border-radius:999px;overflow:hidden}
+.progress-fill{
+  height:100%;width:0%;
+  background:linear-gradient(90deg,var(--orange),var(--pink),var(--purple));
+  transition:.35s ease;box-shadow:0 0 10px rgba(244,114,182,.4);
+}
+
+/* ─── FLASHCARDS ─── */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:16px}
+.flashcard{
+  border:2px solid #e8d5f5;border-radius:20px;
+  background:linear-gradient(160deg,#fff,#fdf4ff);
+  min-height:175px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:16px;cursor:pointer;text-align:center;
+  position:relative;overflow:hidden;
+  transition:.2s ease;
+  user-select:none;
+  box-shadow:0 4px 14px rgba(139,92,246,.08);
+}
+.flashcard:hover{transform:translateY(-5px) rotate(-1deg);border-color:var(--purple);box-shadow:0 12px 30px rgba(139,92,246,.2)}
+.flashcard .emoji{font-size:44px;margin-bottom:8px;transition:.2s}
+.flashcard .en{font-family:var(--font-display);font-size:20px;font-weight:900;color:var(--ink);transition:.2s}
+.flashcard .zh{font-size:15px;color:#7c6f9a;font-weight:700;margin-top:4px;transition:.2s}
+.flashcard .speak-wrap{margin-top:10px}
+
+/* covered state */
+.flashcard.cover{
+  min-height:218px;
+  justify-content:center;
+}
+.flashcard.cover .en,
+.flashcard.cover .zh{opacity:0;filter:blur(8px)}
+.flashcard.cover .speak-wrap{
+  position:relative;
+  z-index:2;
+  margin-top:10px;
+  margin-bottom:8px;
+}
+.flashcard.cover::after{
+  content:"點我翻牌 👆";
+  position:static;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  align-self:center;
+  width:auto;
+  min-width:0;
+  max-width:78%;
+  box-sizing:border-box;
+  margin:8px auto 0;
+  background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(244,114,182,.15));
+  border:2px solid rgba(139,92,246,.25);
+  color:var(--purple);
+  padding:7px 14px;border-radius:999px;
+  font-family:var(--font-display);font-weight:900;font-size:13px;
+  line-height:1.2;
+  text-align:center;
+  white-space:nowrap;
+  pointer-events:none;
+}
+
+/* ─── SCORE BOX ─── */
+.scorebox{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  background:linear-gradient(135deg,#fff7ed,#fef3c7);border:2px solid #fcd34d;
+  border-radius:18px;padding:16px;margin-top:14px;flex-wrap:wrap;
+}
+.score-display{font-family:var(--font-display);font-size:52px;font-weight:1000;color:var(--orange)}
+.score-label{font-size:13px;color:#78350f;font-weight:700;font-family:var(--font-display)}
+
+/* ─── PILLS ─── */
+.pill{
+  display:inline-flex;align-items:center;
+  background:linear-gradient(135deg,#ede9fe,#fce7f3);border:2px solid #e8d5f5;
+  color:#5b21b6;
+  padding:6px 12px;border-radius:999px;
+  margin:4px;font-weight:900;font-size:14px;
+  font-family:var(--font-display);
+}
+
+/* ─── PRACTICE CARD ─── */
+.practice-card{
+  background:#fff;border:2px solid #e8d5f5;
+  border-radius:18px;padding:18px;
+  margin-bottom:14px;
+  box-shadow:0 4px 14px rgba(139,92,246,.06);
+}
+.question{
+  font-family:var(--font-display);
+  font-size:22px;font-weight:1000;color:var(--ink);
+  margin:8px 0 12px;
+}
+.answer{
+  display:none;
+  background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:2px solid #86efac;
+  color:#15803d;
+  border-radius:14px;padding:14px;
+  font-family:var(--font-display);font-size:18px;font-weight:900;
+  margin-top:10px;
+  animation:fadeIn .2s ease;
+}
+.answer.show{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+.mini-title{
+  background:linear-gradient(135deg,#ede9fe,#fce7f3);border:2px solid #e8d5f5;
+  color:#6d28d9;
+  display:inline-block;padding:5px 12px;border-radius:999px;
+  font-family:var(--font-display);font-weight:900;font-size:13px;
+  margin-bottom:10px;
+}
+
+/* ─── TABLE ─── */
+table{
+  width:100%;border-collapse:separate;border-spacing:0;
+  border:2px solid #e8d5f5;border-radius:16px;overflow:hidden;
+  background:#fff;margin:14px 0;
+}
+th,td{
+  padding:13px 16px;border-bottom:1px solid #f3e8ff;
+  text-align:left;font-size:16px;vertical-align:top;
+}
+th{
+  background:linear-gradient(135deg,#f5f0ff,#fce7f3);
+  font-family:var(--font-display);font-weight:900;color:#5b21b6;
+  font-size:13px;text-transform:uppercase;letter-spacing:.05em;
+}
+tr:last-child td{border-bottom:0}
+td{font-family:var(--font-display);font-weight:700;color:var(--ink)}
+
+/* ─── DRAG DROP ─── */
+.tokens{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;min-height:50px;align-items:flex-start}
+.token{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:#fff;border:2px solid #e8d5f5;
+  color:var(--ink);
+  border-radius:999px;padding:10px 18px;
+  font-family:var(--font-display);font-weight:900;font-size:15px;
+  line-height:1.15;white-space:nowrap;
+  cursor:grab;user-select:none;
+  transition:background .2s,border-color .2s,color .2s,box-shadow .2s,transform .2s;
+  touch-action:none;
+  box-shadow:0 2px 8px rgba(139,92,246,.1);
+  position:relative;z-index:1;
+}
+.token:hover{border-color:var(--purple);background:#f5f0ff;transform:translateY(-2px)}
+.token:active{cursor:grabbing;transform:scale(1.04)}
+.token.correct{background:#f0fdf4;border-color:var(--green);color:#15803d}
+.token.wrong{background:#fff1f2;border-color:var(--red);color:#be123c}
+
+.buckets{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.bucket{
+  min-height:180px;
+  border:3px dashed #e8d5f5;
+  border-radius:18px;background:#fdf8ff;
+  padding:16px;transition:.2s;
+  display:flex;flex-wrap:wrap;align-content:flex-start;align-items:flex-start;gap:10px;
+  overflow:visible;
+}
+.bucket h3{font-family:var(--font-display);color:#5b4b8a;margin-bottom:4px;flex:0 0 100%}
+.bucket .bucket-sub{font-size:12px;color:#7c6f9a;font-family:var(--font-display);font-weight:700;margin-bottom:10px;flex:0 0 100%}
+.bucket .token{margin:0;flex:0 0 auto}
+.bucket.drag-over{border-color:var(--purple);background:#f5f0ff}
+.bucket.correct-bucket{border-color:var(--green);background:#f0fdf4}
+.bucket.wrong-bucket{border-color:var(--red);background:#fff1f2}
+
+/* ─── RANDOM CHALLENGE ─── */
+.random-box{
+  background:linear-gradient(135deg,#f5f0ff,#fce7f3);border:2px solid #e8d5f5;
+  border-radius:18px;padding:28px;text-align:center;
+  min-height:200px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;
+}
+#randomPrompt{
+  font-family:var(--font-display);font-size:32px;font-weight:1000;
+  color:#7c3aed;
+  min-height:48px;
+}
+.prompt-hint{font-size:13px;color:#7c6f9a;font-family:var(--font-display);font-weight:700}
+
+/* ─── READING ─── */
+.reading{
+  background:linear-gradient(160deg,#1a1040,#2d1b69);
+  border:2px solid rgba(139,92,246,.4);
+  border-radius:18px;padding:22px;
+  font-family:var(--font-display);
+  font-size:19px;font-weight:700;
+  color:#e0d7ff;line-height:2;
+  box-shadow:0 8px 24px rgba(45,27,105,.3);
+}
+.reading .highlight{color:var(--yellow);font-weight:900}
+
+/* ─── NOTES ─── */
+.detective-note{
+  background:linear-gradient(135deg,#fffbeb,#fef3c7);border:2px solid #fcd34d;
+  color:#78350f;border-radius:16px;padding:14px;
+  font-family:var(--font-display);font-weight:900;font-size:16px;margin:14px 0;
+}
+.good-note{
+  background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:2px solid #86efac;
+  color:#15803d;border-radius:16px;padding:14px;
+  font-family:var(--font-display);font-weight:900;font-size:16px;margin:14px 0;
+}
+
+/* ─── PHONICS CARDS ─── */
+.phonics-card{
+  background:linear-gradient(160deg,#fff,#f5f0ff);border:2px solid #e8d5f5;
+  border-radius:18px;padding:20px;text-align:center;
+  box-shadow:0 4px 14px rgba(139,92,246,.08);
+}
+.phonics-cluster{
+  font-family:var(--font-display);font-size:52px;font-weight:1000;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin-bottom:8px;
+}
+.phonics-words{font-family:var(--font-display);font-size:16px;color:#7c6f9a;font-weight:900;margin-bottom:14px}
+
+/* ─── PHONICS TABLE ─── */
+.phonics-table-row{
+  display:flex;align-items:center;gap:12px;padding:10px 0;
+  border-bottom:1px solid #f3e8ff;
+}
+.phonics-table-row:last-child{border-bottom:0}
+.phonics-word{
+  font-family:var(--font-display);font-size:18px;font-weight:900;
+  color:var(--ink);flex:1;
+}
+.phonics-cluster-small{
+  background:linear-gradient(135deg,#ede9fe,#e0e7ff);
+  border:2px solid rgba(139,92,246,.3);
+  color:#6d28d9;
+  border-radius:8px;padding:4px 10px;
+  font-family:var(--font-display);font-weight:900;font-size:14px;
+  min-width:36px;text-align:center;
+}
+
+/* ─── SLOT MACHINE ─── */
+.slot-wrap{
+  display:flex;justify-content:center;
+  margin:10px 0 6px;
+}
+.slot-machine{
+  background:linear-gradient(160deg,#1a0a3c,#2d1b69,#1a0a3c);
+  border:3px solid #7c3aed;
+  border-radius:28px;
+  padding:26px 28px 22px;
+  width:100%;max-width:560px;
+  box-shadow:0 0 40px rgba(139,92,246,.35), inset 0 0 60px rgba(0,0,0,.3);
+  position:relative;overflow:hidden;
+}
+/* decorative shimmer strip */
+.slot-machine::before{
+  content:'';position:absolute;top:0;left:-60%;width:40%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.04),transparent);
+  animation:shimmer 3s infinite;
+}
+@keyframes shimmer{to{left:130%}}
+
+/* blinking lights row */
+.slot-lights{
+  display:flex;justify-content:center;gap:10px;
+  margin-bottom:18px;
+}
+.slot-light{
+  width:12px;height:12px;border-radius:50%;
+  background:#fbbf24;
+  box-shadow:0 0 8px #fbbf24;
+  animation:blink 1s infinite alternate;
+}
+.slot-light:nth-child(2n){animation-delay:.25s;background:#f472b6;box-shadow:0 0 8px #f472b6}
+.slot-light:nth-child(3n){animation-delay:.5s;background:#34d399;box-shadow:0 0 8px #34d399}
+.slot-light:nth-child(4n){animation-delay:.75s;background:#60a5fa;box-shadow:0 0 8px #60a5fa}
+@keyframes blink{from{opacity:.3}to{opacity:1}}
+
+/* HUD */
+.slot-hud{
+  display:flex;gap:10px;flex-wrap:wrap;justify-content:center;
+  margin-bottom:20px;
+}
+.slot-hud-item{
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);
+  border-radius:12px;padding:8px 14px;
+  font-family:var(--font-display);font-weight:900;font-size:13px;
+  color:#c4b5fd;text-align:center;
+}
+.slot-hud-item span{
+  display:block;font-size:24px;color:#fbbf24;line-height:1.1;margin-top:2px;
+}
+
+/* Reels area */
+.slot-reels{
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  margin-bottom:18px;
+}
+.slot-reel-box{text-align:center;}
+.slot-reel-label{
+  font-family:var(--font-display);font-weight:900;font-size:12px;
+  color:#a78bfa;letter-spacing:.08em;text-transform:uppercase;
+  margin-bottom:8px;
+}
+.slot-reel{
+  width:160px;height:110px;
+  background:linear-gradient(160deg,#0f0526,#1e0d4e);
+  border:3px solid #6d28d9;
+  border-radius:18px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;position:relative;
+  box-shadow:inset 0 4px 24px rgba(0,0,0,.5), 0 0 20px rgba(109,40,217,.3);
+}
+.slot-reel::before,.slot-reel::after{
+  content:'';position:absolute;left:0;right:0;height:24px;z-index:2;pointer-events:none;
+}
+.slot-reel::before{top:0;background:linear-gradient(to bottom,rgba(15,5,38,.9),transparent)}
+.slot-reel::after{bottom:0;background:linear-gradient(to top,rgba(15,5,38,.9),transparent)}
+
+.slot-item{
+  font-family:var(--font-display);font-weight:900;
+  font-size:20px;color:#e0d7ff;
+  text-align:center;padding:0 10px;
+  line-height:1.3;
+  transition:none;
+}
+.slot-reel.spinning .slot-item{
+  animation:spin-blur .08s linear infinite;
+}
+@keyframes spin-blur{
+  0%{transform:translateY(-8px);opacity:.6}
+  50%{transform:translateY(0);opacity:1}
+  100%{transform:translateY(8px);opacity:.6}
+}
+.slot-reel.landed{
+  border-color:#fbbf24;
+  box-shadow:inset 0 4px 24px rgba(0,0,0,.5), 0 0 28px rgba(251,191,36,.5);
+  animation:land-pulse .3s ease;
+}
+@keyframes land-pulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+.slot-vs{
+  font-family:var(--font-display);font-weight:1000;font-size:22px;
+  color:#f472b6;
+  text-shadow:0 0 12px #f472b6;
+}
+
+/* Banner */
+.slot-banner{
+  min-height:52px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:14px;
+  font-family:var(--font-display);font-weight:900;font-size:20px;
+  transition:.25s;
+  padding:10px;
+  text-align:center;
+}
+.slot-banner.correct{
+  background:linear-gradient(135deg,#052e16,#14532d);
+  border:2px solid var(--green);color:#4ade80;
+  animation:banner-pop .35s cubic-bezier(.34,1.56,.64,1);
+}
+.slot-banner.wrong{
+  background:linear-gradient(135deg,#1c0a0a,#450a0a);
+  border:2px solid var(--red);color:#f87171;
+  animation:banner-pop .35s cubic-bezier(.34,1.56,.64,1);
+}
+.slot-banner.waiting{color:#6d28d9;font-size:15px}
+@keyframes banner-pop{from{transform:scale(.85);opacity:.5}to{transform:scale(1);opacity:1}}
+
+.slot-pull-btn{font-size:18px;padding:14px 32px;min-width:160px}
+
+/* Game over */
+.slot-gameover{
+  background:linear-gradient(160deg,#1a0a3c,#2d1b69);
+  border:3px solid #fbbf24;
+  border-radius:24px;padding:32px;
+  text-align:center;margin-top:14px;
+}
+.slot-gameover-emoji{font-size:64px;line-height:1;margin-bottom:10px}
+.slot-gameover-title{font-family:var(--font-display);font-weight:1000;font-size:28px;color:#fbbf24;margin-bottom:8px}
+.slot-gameover-msg{font-family:var(--font-display);font-weight:900;font-size:17px;color:#e0d7ff;line-height:1.7}
+
+/* Tablet touch tweaks for slot */
+@media(pointer:coarse){
+  .slot-reel{width:140px;height:100px}
+  .slot-item{font-size:17px}
+  .slot-pull-btn{min-height:56px;font-size:20px}
+}
+
+/* ─── WHACK-A-MOLE ─── */
+.whack-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+  margin:18px 0;
+}
+.whack-cell{
+  aspect-ratio:1;
+  background:linear-gradient(160deg,#f5f0ff,#ede9fe);
+  border:3px solid #e8d5f5;
+  border-radius:22px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  cursor:pointer;
+  font-family:var(--font-display);font-weight:900;
+  font-size:16px;color:var(--ink);
+  transition:.12s;
+  user-select:none;
+  position:relative;overflow:hidden;
+  box-shadow:0 4px 14px rgba(139,92,246,.1);
+  gap:6px;
+}
+.whack-cell .w-emoji{font-size:34px;line-height:1}
+.whack-cell:active{transform:scale(.92)}
+.whack-cell.hit-correct{
+  background:linear-gradient(135deg,#f0fdf4,#dcfce7);
+  border-color:var(--green);
+  animation:bounce-correct .4s ease;
+}
+.whack-cell.hit-wrong{
+  background:linear-gradient(135deg,#fff1f2,#ffe4e6);
+  border-color:var(--red);
+  animation:shake-wrong .3s ease;
+}
+.whack-cell.popping{
+  animation:pop-up .25s cubic-bezier(.34,1.56,.64,1);
+}
+.whack-cell.hidden{
+  opacity:.3;
+  pointer-events:none;
+}
+@keyframes bounce-correct{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes shake-wrong{0%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}100%{transform:translateX(0)}}
+@keyframes pop-up{from{transform:scale(.5);opacity:.4}to{transform:scale(1);opacity:1}}
+
+.whack-hud{
+  display:flex;gap:16px;align-items:center;flex-wrap:wrap;
+  background:linear-gradient(135deg,#1a1040,#2d1b69);
+  border:2px solid rgba(139,92,246,.4);
+  border-radius:18px;padding:16px 22px;
+  margin-bottom:18px;
+}
+.whack-hud-item{font-family:var(--font-display);font-weight:900;color:#e0d7ff;font-size:16px}
+.whack-hud-item span{font-size:28px;color:var(--yellow);display:block;line-height:1}
+.whack-timer-bar{flex:1;min-width:120px;height:12px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden}
+.whack-timer-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--yellow),var(--red));border-radius:999px;transition:width .1s linear}
+.whack-question{
+  text-align:center;
+  background:linear-gradient(135deg,#fff7ed,#fef3c7);
+  border:2px solid #fcd34d;
+  border-radius:18px;
+  padding:18px;
+  font-family:var(--font-display);font-size:24px;font-weight:1000;
+  color:#92400e;
+  margin-bottom:16px;
+  min-height:70px;display:flex;align-items:center;justify-content:center;
+}
+
+/* ─── SCRAMBLE ─── */
+.scramble-area{
+  background:#fff;border:2px solid #e8d5f5;
+  border-radius:18px;padding:22px;
+  margin-bottom:14px;
+}
+.scramble-answer-zone{
+  min-height:68px;
+  background:linear-gradient(135deg,#f5f0ff,#ede9fe);
+  border:3px dashed #c4b5fd;
+  border-radius:16px;
+  padding:12px 14px;
+  display:flex;flex-wrap:wrap;gap:10px;
+  align-items:center;
+  margin:14px 0;
+  transition:.2s;
+  position:relative;
+}
+.scramble-answer-zone.has-words{border-style:solid;border-color:var(--purple)}
+.scramble-answer-zone::before{
+  content:'點擊下方單字，排成正確句子 ↓';
+  position:absolute;
+  font-family:var(--font-display);font-size:13px;font-weight:700;
+  color:#a78bfa;
+  display:none;
+}
+.scramble-answer-zone:empty::before{display:block}
+.scramble-word{
+  background:#fff;border:2px solid #c4b5fd;
+  color:#5b21b6;
+  border-radius:10px;padding:10px 16px;
+  font-family:var(--font-display);font-weight:900;font-size:16px;
+  cursor:pointer;user-select:none;
+  transition:.15s;
+  box-shadow:0 2px 8px rgba(139,92,246,.1);
+}
+.scramble-word:hover{background:#ede9fe;border-color:var(--purple);transform:translateY(-2px)}
+.scramble-word:active{transform:scale(.94)}
+.scramble-word.in-answer{
+  border-color:var(--blue);background:#eff6ff;color:#1d4ed8;
+}
+.scramble-word.in-answer:hover{background:#dbeafe}
+.scramble-bank{display:flex;flex-wrap:wrap;gap:10px;min-height:52px;padding:6px 0}
+.scramble-result{
+  font-family:var(--font-display);font-weight:900;font-size:18px;
+  padding:12px 16px;border-radius:12px;margin-top:10px;
+  display:none;
+}
+.scramble-result.show{display:block}
+.scramble-result.correct{background:#f0fdf4;border:2px solid var(--green);color:#15803d}
+.scramble-result.wrong{background:#fff1f2;border:2px solid var(--red);color:#be123c}
+.scramble-progress{
+  display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;
+}
+.scramble-dot{
+  width:14px;height:14px;border-radius:50%;
+  background:#e8d5f5;border:2px solid #c4b5fd;
+  transition:.2s;
+}
+.scramble-dot.done{background:var(--green);border-color:#16a34a}
+.scramble-dot.current{background:var(--purple);border-color:#6d28d9;box-shadow:0 0 0 3px rgba(139,92,246,.3)}
+
+/* ─── LOST & FOUND REPORT ─── */
+.report-form{
+  background:linear-gradient(160deg,#fff,#fdf4ff);
+  border:3px solid #e8d5f5;
+  border-radius:22px;
+  padding:28px;
+  position:relative;
+  overflow:hidden;
+}
+.report-form::before{
+  content:'📋 失物招領報告書';
+  display:block;
+  font-family:var(--font-display);font-weight:1000;font-size:13px;
+  color:#a78bfa;letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:16px;
+}
+.report-stamp{
+  position:absolute;top:20px;right:20px;
+  width:80px;height:80px;
+  border:3px solid var(--orange);
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:1000;font-size:11px;
+  color:var(--orange);text-align:center;line-height:1.3;
+  transform:rotate(12deg);
+  opacity:0;transition:.4s;
+}
+.report-stamp.show{opacity:1}
+.report-field{margin-bottom:18px}
+.report-label{
+  display:block;
+  font-family:var(--font-display);font-weight:900;font-size:14px;
+  color:#5b21b6;margin-bottom:8px;
+}
+.report-opts{display:flex;flex-wrap:wrap;gap:8px}
+.report-opt{
+  background:#f5f0ff;border:2px solid #e8d5f5;
+  color:#5b4b8a;
+  border-radius:12px;padding:10px 16px;
+  font-family:var(--font-display);font-weight:900;font-size:15px;
+  cursor:pointer;transition:.15s;
+  user-select:none;
+}
+.report-opt:hover{background:#ede9fe;border-color:var(--purple)}
+.report-opt.selected{
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  border-color:var(--purple);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(79,127,255,.3);
+}
+.report-preview{
+  background:linear-gradient(160deg,#1a1040,#2d1b69);
+  border:2px solid rgba(139,92,246,.4);
+  border-radius:18px;padding:22px;
+  font-family:var(--font-display);font-size:18px;font-weight:900;
+  color:#e0d7ff;line-height:2;
+  min-height:100px;
+  margin-top:16px;
+}
+.report-preview .rh{color:var(--yellow)}
+.report-preview em{color:var(--cyan);font-style:normal}
+
+/* ─── REPORT BLANK FILL ─── */
+.report-blank-row{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+  margin-top:10px;
+}
+.report-blank-word{
+  font-family:var(--font-display);font-weight:900;font-size:18px;color:var(--ink);
+}
+.report-blank{
+  min-width:90px;
+  background:#f5f0ff;
+  border:2px dashed #c4b5fd;
+  border-radius:12px;
+  padding:10px 14px;
+  font-family:var(--font-display);font-weight:900;font-size:16px;
+  color:#7c3aed;
+  cursor:pointer;
+  text-align:center;
+  transition:.15s;
+  user-select:none;
+}
+.report-blank:hover{background:#ede9fe;border-color:var(--purple);border-style:solid}
+.report-blank.filled{
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  color:#fff;border-style:solid;border-color:var(--purple);
+  box-shadow:0 4px 12px rgba(79,127,255,.25);
+}
+.report-blank.wrong-blank{
+  background:#fff1f2;border-color:var(--red);border-style:solid;color:#be123c;
+}
+
+/* ─── COMBO / STREAK ─── */
+.streak-display{
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#fef3c7,#fce7f3);
+  border:2px solid #fcd34d;
+  border-radius:999px;padding:6px 14px;
+  font-family:var(--font-display);font-weight:900;font-size:14px;
+  color:#92400e;
+}
+
+
+.final-badge{
+  text-align:center;
+  background:linear-gradient(135deg,#fef3c7,#fce7f3,#ede9fe);
+  border:3px solid #fcd34d;
+  border-radius:22px;padding:32px;
+  font-family:var(--font-display);font-weight:1000;font-size:28px;
+  color:#7c3aed;
+  margin-top:20px;
+  animation:pulse-badge 2s ease infinite;
+  box-shadow:0 8px 32px rgba(252,211,77,.3);
+}
+@keyframes pulse-badge{
+  0%,100%{box-shadow:0 8px 32px rgba(252,211,77,.2)}
+  50%{box-shadow:0 8px 48px rgba(252,211,77,.5)}
+}
+
+/* ─── TOAST ─── */
+#toast{
+  position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:#fff;border:2px solid #e8d5f5;
+  color:var(--ink);
+  padding:12px 24px;border-radius:999px;
+  font-family:var(--font-display);font-weight:900;font-size:15px;
+  z-index:999;transition:.3s ease;opacity:0;
+  box-shadow:0 8px 32px rgba(139,92,246,.2);
+  white-space:nowrap;
+}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* ─── SPEAKING INDICATOR ─── */
+.speaking-dot{
+  display:inline-block;width:8px;height:8px;
+  background:var(--green);border-radius:50%;margin-right:4px;
+  animation:blink 1s ease infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ─── QUIZ ─── */
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.quiz-opt{
+  background:#fff;border:2px solid #e8d5f5;
+  color:var(--ink);border-radius:14px;padding:14px 16px;
+  font-family:var(--font-display);font-size:16px;font-weight:900;
+  cursor:pointer;text-align:left;transition:.15s;
+  box-shadow:0 2px 8px rgba(139,92,246,.06);
+}
+.quiz-opt:hover{border-color:var(--purple);background:#f5f0ff;transform:translateY(-2px)}
+.quiz-opt.correct-opt{border-color:var(--green);background:#f0fdf4;color:#15803d}
+.quiz-opt.wrong-opt{border-color:var(--red);background:#fff1f2;color:#be123c}
+.quiz-feedback{
+  font-family:var(--font-display);font-weight:900;font-size:18px;
+  margin-top:12px;min-height:30px;
+}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .col-3,.col-4,.col-6,.col-8{grid-column:span 12}
+  .top{flex-direction:column;align-items:flex-start}
+  nav{width:100%}
+  .buckets{grid-template-columns:1fr}
+  .mission-icons{grid-template-columns:1fr}
+  .quiz-options{grid-template-columns:1fr}
+}
+
+/* ─── TABLET OPTIMIZATIONS (600–1024px) ─── */
+@media(min-width:600px) and (max-width:1024px){
+  /* Layout */
+  main{padding:20px 16px 120px}
+  .panel{padding:22px 18px}
+
+  /* Hero: side-by-side on wider tablets */
+  .hero{grid-template-columns:1fr 1fr;min-height:auto;gap:14px}
+
+  /* Grid: 2-col layout for tablets */
+  .col-3{grid-column:span 6}
+  .col-4{grid-column:span 6}
+  .col-6{grid-column:span 12}
+  .col-8{grid-column:span 12}
+
+  /* Wider tablets keep 2-col for col-6 */
+}
+@media(min-width:768px) and (max-width:1024px){
+  .col-6{grid-column:span 6}
+  .col-4{grid-column:span 4}
+  .buckets{grid-template-columns:1fr 1fr}
+  .quiz-options{grid-template-columns:1fr 1fr}
+  .mission-icons{grid-template-columns:1fr 1fr}
+}
+
+/* ─── TOUCH / TABLET UNIVERSAL ─── */
+@media(pointer:coarse){
+  /* Bigger tap targets for all interactive elements */
+  button,.btn{
+    min-height:48px;
+    padding:12px 20px;
+    font-size:16px;
+  }
+  button.speak-btn{
+    min-height:44px;
+    padding:10px 16px;
+    font-size:15px;
+  }
+  .quiz-opt{
+    min-height:54px;
+    padding:14px 18px;
+    font-size:17px;
+  }
+  nav a{
+    min-height:42px;
+    padding:10px 16px;
+    font-size:14px;
+    display:inline-flex;align-items:center;
+  }
+
+  /* Tokens: larger, easier to grab */
+  .token{
+    padding:14px 22px;
+    font-size:17px;
+    min-height:48px;
+    border-width:3px;
+    cursor:pointer;
+  }
+  .token.selected{
+    box-shadow:0 0 0 5px rgba(139,92,246,.3);
+    transform:translateY(-3px) scale(1.04);
+  }
+
+  /* Buckets: taller drop zones */
+  .bucket{
+    min-height:220px;
+    padding:20px;
+    gap:12px;
+    border-width:4px;
+  }
+  .bucket h3{font-size:18px}
+
+  /* Flashcards: easier to tap */
+  .flashcard{
+    min-height:190px;
+    border-width:3px;
+  }
+  .flashcard .emoji{font-size:52px}
+  .flashcard .en{font-size:22px}
+
+  /* Buttons spacing in groups */
+  .btns{gap:12px}
+
+  /* Random challenge box */
+  #randomPrompt{font-size:36px}
+  .random-box{min-height:240px;padding:32px}
+
+  /* Practice cards */
+  .practice-card{padding:22px;border-width:3px}
+  .question{font-size:20px}
+  .answer{font-size:17px;padding:16px}
+
+  /* Score display */
+  .score-display{font-size:60px}
+
+  /* Table rows taller */
+  th,td{padding:16px 18px;font-size:17px}
+
+  /* Phonics rows */
+  .phonics-table-row{padding:14px 0;gap:16px}
+  .phonics-word{font-size:20px}
+  .phonics-cluster-small{font-size:16px;padding:6px 12px}
+
+  /* Toast bigger */
+  #toast{font-size:17px;padding:14px 28px}
+
+  /* Section numbers */
+  .section-num{width:42px;height:42px;font-size:18px}
+
+  /* Rule cards */
+  .rule-card{font-size:24px;padding:24px}
+  .rule-card small{font-size:17px}
+}
+
+/* ─── TOUCH DRAG/TAP UX ─── */
+@media(pointer:coarse){
+  /* Show tap instruction on token bank */
+  #tokenBank::before{
+    content:'👆 點選字詞，再點籃子放入';
+    display:block;
+    width:100%;
+    font-family:var(--font-display);
+    font-size:13px;font-weight:700;
+    color:#7c6f9a;
+    margin-bottom:6px;
+    flex:0 0 100%;
+  }
+  /* Bigger drag result feedback */
+  #dragResult{font-size:18px;padding:18px}
+}
+
+@media print{
+  header,.btns,button{display:none!important}
+  body{background:#fff;color:#000}
+  .panel,.practice-card{background:#fff;border:1px solid #ccc;box-shadow:none}
+  .answer{display:block!important}
+  .rule-card{background:#f0f4ff;color:#000}
+}
+
+/* ─── SECTION SEPARATOR ─── */
+.section-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),var(--pink));
+  color:#fff;font-family:var(--font-display);font-weight:1000;font-size:16px;
+  margin-right:12px;flex-shrink:0;
+  box-shadow:0 4px 14px rgba(255,122,47,.35);
+}
+.section-header{display:flex;align-items:center;margin-bottom:12px}
+
+/* completed overlay */
+.completed-stamp{
+  display:none;
+  position:absolute;top:16px;right:16px;
+  background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:2px solid #86efac;
+  color:#15803d;
+  border-radius:999px;padding:5px 14px;
+  font-family:var(--font-display);font-weight:900;font-size:13px;
+}
+.completed-stamp.show{display:block}
+
+.token.selected{border-color:var(--purple);background:#ede9fe;box-shadow:0 0 0 4px rgba(139,92,246,.16);transform:translateY(-2px)}
+.bucket.tap-target{border-color:var(--purple);background:#f5f0ff}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="brand">
+      <span class="badge">Unit 4</span>
+      🔍 失物招領偵探
+    </div>
+    <nav>
+      <a href="#start">🏠 開始</a>
+      <a href="#vocab">📦 單字</a>
+      <a href="#whose">❓ Whose</a>
+      <a href="#one">1️⃣ 一個</a>
+      <a href="#many">👥 很多</a>
+      <a href="#game">🎯 挑戰</a>
+      <a href="#story">📖 故事</a>
+      <a href="#phonics">🔤 發音</a>
+      <a href="#extra30">⏱ 加長</a>
+      <a href="#whackgame">🎯 打地鼠</a>
+      <a href="#scramble">🧩 重組</a>
+      <a href="#report">📋 報告</a>
+      <a href="#final">🏆 結尾</a>
+    </nav>
+  </div>
+  <div class="global-progress"><div class="global-bar" id="globalBar"></div></div>
+</header>
+
+<main>
+
+<!-- ═══════════════════════ HERO ═══════════════════════ -->
+<section class="hero" id="start">
+  <div class="panel">
+    <h1>失物招領<br>偵探</h1>
+    <p class="subtitle">有人在校外教學掉東西了。你要用英文找出：<b>這是誰的東西？</b></p>
+    <div class="big-mission">🎯 今天任務：會問、會答、會抓錯。</div>
+    <div class="mission-icons">
+      <div>🎒 學 8 個物品單字</div>
+      <div>🔎 學 Whose 問句</div>
+      <div>1️⃣ 分一個東西</div>
+      <div>👥 分很多東西</div>
+      <div>⏱ 多 30 分鐘備用闖關</div>
+      <div>🎭 失物招領角色扮演</div>
+    </div>
+    <div class="btns">
+      <a class="btn primary" href="#vocab">🚀 開始闖關</a>
+      <button class="secondary" onclick="window.print()">🖨️ 列印</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>今天你會學會</h2>
+    <div class="rule-card">
+      Whose watch is it?<br>
+      It's Kevin's watch.
+      <small>這是誰的手錶？→ 這是 Kevin 的手錶。</small>
+    </div>
+    <div class="rule-card">
+      Whose keys are they?<br>
+      They're Mom's keys.
+      <small>這些是誰的鑰匙？→ 它們是媽媽的鑰匙。</small>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label" id="progressLabel">完成進度：0 / 8 關</div>
+      <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+    </div>
+    <div class="btns">
+      <button class="green" onclick="addProgress()">✅ 完成一關</button>
+      <button class="secondary" onclick="resetProgress()">🔄 重置進度</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 第一關 VOCAB ═══════════════════════ -->
+<section class="panel" id="vocab">
+  <div class="completed-stamp" id="s1-done">✓ 完成</div>
+  <div class="stage-title">
+    <div>
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <h2>物品單字</h2>
+      </div>
+      <p class="subtitle">先猜，再點卡片翻答案。會唸就按喇叭 🔊</p>
+    </div>
+    <div class="stage-badge">5–15 分鐘</div>
+  </div>
+
+  <div class="cards" id="flashcards">
+    <div class="flashcard cover" onclick="flip(this)">
+      <div class="emoji">🧥</div>
+      <div class="en">jacket</div>
+      <div class="zh">外套</div>
+      <div class="speak-wrap"><button class="speak-btn" onclick="event.stopPropagation();speak('jacket')">🔊 唸</button></div>
+    </div>
+    <div class="flashcard cover" onclick="flip(this)">
+      <div class="emoji">📱</div>
+      <div class="en">smartphone</div>
+      <div class="zh">智慧型手機</div>
+      <div class="speak-wrap"><button class="speak-btn" onclick="event.stopPropagation();speak('smartphone')">🔊 唸</button></div>
+    </div>
+    <div class="flashcard cover" onclick="flip(this)">
+      <div class="emoji">☂️</div>
+      <div class="en">umbrella</div>
+      <div class="zh">雨傘</div>
+      <div class="speak-wrap"><button class="speak-btn" onclick="event.stopPropagation();speak('umbrella')">🔊 唸</button></div>
+    </div>
+    <div class="flashcard cover" onclick="flip(this)">
+      <div class="emoji">⌚</div>
+      <div class="en">watch</div>
+      <div class="zh">手錶</div>
+      <div class="speak-wrap"><button class="speak-btn" onclick="event.stopPropagation();speak('watch')">🔊 唸</button></div>
+    </div>
+    <div class="flashcard cover" onclick="flip(this)">
+      <div class="emoji">💧</div>
+      <div class="en">water bottle</div>
+      <div class="zh">水壺</div>
+      <div class="speak-wrap"><button class="speak-btn" onclick="event.stopPropagation();speak('water bottle')">🔊 唸</button></div>
+    </div>
+    <div class="flashcard cover" onclick="flip(this)">
+      <div class="emoji">🔑</div>
+      <div class="en">keys</div>
+      <div class="zh">鑰匙</div>
+      <div class="speak-wrap"><button class="speak-btn" onclick="event.stopPropagation();speak('keys')">🔊 唸</button></div>
+    </div>
+    <div class="flashcard cover" onclick="flip(this)">
+      <div class="emoji">👓</div>
+      <div class="en">glasses</div>
+      <div class="zh">眼鏡</div>
+      <div class="speak-wrap"><button class="speak-btn" onclick="event.stopPropagation();speak('glasses')">🔊 唸</button></div>
+    </div>
+    <div class="flashcard cover" onclick="flip(this)">
+      <div class="emoji">🎒</div>
+      <div class="en">backpack</div>
+      <div class="zh">後背包</div>
+      <div class="speak-wrap"><button class="speak-btn" onclick="event.stopPropagation();speak('backpack')">🔊 唸</button></div>
+    </div>
+  </div>
+
+  <div class="scorebox">
+    <div>
+      <h3>搶答分數</h3>
+      <div class="score-label">答對 6 題過關・答對 8 題偵探升級 🕵️</div>
+    </div>
+    <div class="score-display" id="score">0</div>
+    <div class="btns">
+      <button class="primary" onclick="addScore()">+1 答對</button>
+      <button class="secondary" onclick="resetScore()">歸零</button>
+      <button class="secondary" onclick="coverAllCards()">全部蓋牌</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 第二關 WHOSE ═══════════════════════ -->
+<section class="panel" id="whose">
+  <div class="completed-stamp" id="s2-done">✓ 完成</div>
+  <div class="stage-title">
+    <div>
+      <div class="section-header"><div class="section-num">2</div><h2>Whose = 誰的</h2></div>
+      <p class="subtitle">看到 Whose，就想「誰的」。人名後面加 <b>'s</b> 表示擁有。</p>
+    </div>
+    <div class="stage-badge">15–25 分鐘</div>
+  </div>
+
+  <div class="grid">
+    <div class="col-6">
+      <div class="rule-card">
+        Whose jacket is it?<br>
+        It's Kevin's jacket.
+        <small>這是誰的外套？這是 Kevin 的外套。</small>
+      </div>
+      <div class="btns">
+        <button class="primary" onclick="speak('Whose jacket is it?')">🔊 唸問句</button>
+        <button class="speak-btn" onclick="speak(`It's Kevin's jacket.`)">🔊 唸回答</button>
+        <button class="secondary" onclick="speak(`Whose jacket is it? It's Kevin's jacket.`)">🔊 唸全句</button>
+      </div>
+    </div>
+    <div class="col-6">
+      <h3>句子拆開看</h3>
+      <div style="margin-bottom:14px">
+        <span class="pill">Whose = 誰的</span>
+        <span class="pill">jacket = 外套</span>
+        <span class="pill">is it = 是它嗎</span>
+        <span class="pill">Kevin's = Kevin 的</span>
+      </div>
+      <div class="detective-note">🕵️ 偵探口訣：人名後面加 <b>'s</b>，就是「誰的」！</div>
+      <table>
+        <thead><tr><th>英文</th><th>意思</th><th>試唸</th></tr></thead>
+        <tbody>
+          <tr><td>Kevin's</td><td>Kevin 的</td><td><button class="speak-btn" onclick="speak('Kevin apostrophe s')">🔊</button></td></tr>
+          <tr><td>Amy's</td><td>Amy 的</td><td><button class="speak-btn" onclick="speak('Amy s')">🔊</button></td></tr>
+          <tr><td>Boka's</td><td>Boka 的</td><td><button class="speak-btn" onclick="speak('Boka s')">🔊</button></td></tr>
+          <tr><td>Mom's</td><td>媽媽的</td><td><button class="speak-btn" onclick="speak('Mom s')">🔊</button></td></tr>
+          <tr><td>Dad's</td><td>爸爸的</td><td><button class="speak-btn" onclick="speak('Dad s')">🔊</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 第三關 ONE ═══════════════════════ -->
+<section class="panel" id="one">
+  <div class="completed-stamp" id="s3-done">✓ 完成</div>
+  <div class="stage-title">
+    <div>
+      <div class="section-header"><div class="section-num">3</div><h2>一個東西</h2></div>
+      <p class="subtitle">一個東西，用 <b>is it / It's</b>。</p>
+    </div>
+    <div class="stage-badge">25–35 分鐘</div>
+  </div>
+
+  <div class="rule-card" style="margin-bottom:18px">
+    Whose + <span style="color:var(--cyan)">一個物品</span> + is it?<br>
+    It's + <span style="color:var(--orange)">人名's</span> + 物品.
+    <small>一個東西：watch / jacket / water bottle / smartphone / backpack</small>
+  </div>
+
+  <div class="grid">
+    <div class="col-4">
+      <div class="practice-card">
+        <div class="mini-title">題目 1</div>
+        <div class="question">jacket / Kevin</div>
+        <div class="btns">
+          <button class="primary" onclick="toggle('a1')">👁 看答案</button>
+          <button class="secondary" onclick="speak(`Whose jacket is it? It's Kevin's jacket.`)">🔊 唸一次</button>
+        </div>
+        <div class="answer" id="a1">Whose jacket is it?<br>It's Kevin's jacket.</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="practice-card">
+        <div class="mini-title">題目 2</div>
+        <div class="question">watch / Amy</div>
+        <div class="btns">
+          <button class="primary" onclick="toggle('a2')">👁 看答案</button>
+          <button class="secondary" onclick="speak(`Whose watch is it? It's Amy's watch.`)">🔊 唸一次</button>
+        </div>
+        <div class="answer" id="a2">Whose watch is it?<br>It's Amy's watch.</div>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="practice-card">
+        <div class="mini-title">題目 3</div>
+        <div class="question">water bottle / Boka</div>
+        <div class="btns">
+          <button class="primary" onclick="toggle('a3')">👁 看答案</button>
+          <button class="secondary" onclick="speak(`Whose water bottle is it? It's Boka's water bottle.`)">🔊 唸一次</button>
+        </div>
+        <div class="answer" id="a3">Whose water bottle is it?<br>It's Boka's water bottle.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 第四關 MANY ═══════════════════════ -->
+<section class="panel" id="many">
+  <div class="completed-stamp" id="s4-done">✓ 完成</div>
+  <div class="stage-title">
+    <div>
+      <div class="section-header"><div class="section-num">4</div><h2>很多東西</h2></div>
+      <p class="subtitle">很多東西，用 <b>are they / They're</b>。</p>
+    </div>
+    <div class="stage-badge">35–43 分鐘</div>
+  </div>
+
+  <div class="grid">
+    <div class="col-6">
+      <div class="rule-card">
+        一個東西 → <span style="color:var(--cyan)">is it / It's</span><br>
+        很多東西 → <span style="color:var(--orange)">are they / They're</span>
+        <small>keys / glasses 是複數，要用 are they</small>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="practice-card">
+        <div class="question">Whose keys are they?</div>
+        <div class="btns">
+          <button class="primary" onclick="toggle('p1')">👁 看答案</button>
+          <button class="secondary" onclick="speak(`Whose keys are they? They're Mom's keys.`)">🔊 唸</button>
+        </div>
+        <div class="answer" id="p1">They're Mom's keys.</div>
+      </div>
+      <div class="practice-card">
+        <div class="question">Whose glasses are they?</div>
+        <div class="btns">
+          <button class="primary" onclick="toggle('p2')">👁 看答案</button>
+          <button class="secondary" onclick="speak(`Whose glasses are they? They're Dad's glasses.`)">🔊 唸</button>
+        </div>
+        <div class="answer" id="p2">They're Dad's glasses.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:24px">🎮 拖曳分類：把單字拖到正確的籃子！</h3>
+  <p class="subtitle">一個東西 → 左籃子｜很多東西 → 右籃子<br><span style="font-size:13px;color:#a78bfa">📱 平板／手機：點選字詞 → 再點籃子放入，或直接拖曳</span></p>
+
+  <div class="tokens" id="tokenBank">
+    <span class="token" draggable="true" data-type="one" data-word="watch">watch</span>
+    <span class="token" draggable="true" data-type="one" data-word="jacket">jacket</span>
+    <span class="token" draggable="true" data-type="one" data-word="water bottle">water bottle</span>
+    <span class="token" draggable="true" data-type="one" data-word="smartphone">smartphone</span>
+    <span class="token" draggable="true" data-type="many" data-word="keys">keys</span>
+    <span class="token" draggable="true" data-type="many" data-word="glasses">glasses</span>
+    <span class="token" draggable="true" data-type="one" data-word="backpack">backpack</span>
+    <span class="token" draggable="true" data-type="many" data-word="umbrellas">umbrellas</span>
+  </div>
+  <div class="buckets">
+    <div class="bucket" id="bucket-one" data-accept="one">
+      <h3>🔹 一個東西</h3>
+      <div class="bucket-sub">is it / It's</div>
+    </div>
+    <div class="bucket" id="bucket-many" data-accept="many">
+      <h3>🔸 很多東西</h3>
+      <div class="bucket-sub">are they / They're</div>
+    </div>
+  </div>
+  <div class="btns" style="margin-top:10px">
+    <button class="secondary" onclick="resetDrag()">🔄 重玩分類</button>
+    <button class="primary" onclick="checkDrag()">✓ 檢查答案</button>
+  </div>
+  <div class="answer" id="dragResult" style="margin-top:12px"></div>
+</section>
+
+<!-- ═══════════════════════ 第五關 GAME ═══════════════════════ -->
+<section class="panel" id="game">
+  <div class="completed-stamp" id="s5-done">✓ 完成</div>
+  <div class="section-header"><div class="section-num">5</div><h2>隨機偵探挑戰</h2></div>
+  <p class="subtitle">按下出題，照提示說出完整問答！</p>
+
+  <div class="random-box">
+    <div class="prompt-hint">請說出完整英文問答 👇</div>
+    <div id="randomPrompt">準備好了嗎？ 🕵️</div>
+    <div class="btns" style="justify-content:center">
+      <button class="primary" onclick="newPrompt()">🎲 出題</button>
+      <button class="secondary" onclick="showRandomAns()">👁 看答案</button>
+      <button class="speak-btn" id="speakAnsBtn" onclick="speakRandomAns()" style="display:none">🔊 唸答案</button>
+    </div>
+    <div class="answer" id="randomAnswer"></div>
+  </div>
+
+  <h3 style="margin-top:26px">🔴 抓錯挑戰 — 哪裡錯了？</h3>
+  <div class="grid" style="margin-top:12px">
+    <div class="col-6">
+      <div class="practice-card">
+        <div class="question">❌ Whose jacket are they?</div>
+        <div class="btns">
+          <button class="primary" onclick="toggle('m1')">🔎 修正</button>
+        </div>
+        <div class="answer" id="m1">✅ Whose jacket <b>is it</b>?<br><small>jacket 是一個東西，用 is it</small></div>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="practice-card">
+        <div class="question">❌ Whose keys is it?</div>
+        <div class="btns">
+          <button class="primary" onclick="toggle('m2')">🔎 修正</button>
+        </div>
+        <div class="answer" id="m2">✅ Whose keys <b>are they</b>?<br><small>keys 是複數，用 are they</small></div>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="practice-card">
+        <div class="question">❌ It's Kevin watch.</div>
+        <div class="btns">
+          <button class="primary" onclick="toggle('m3')">🔎 修正</button>
+        </div>
+        <div class="answer" id="m3">✅ It's <b>Kevin's</b> watch.<br><small>要加 's 表示所有</small></div>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="practice-card">
+        <div class="question">❌ They're Amy glasses.</div>
+        <div class="btns">
+          <button class="primary" onclick="toggle('m4')">🔎 修正</button>
+        </div>
+        <div class="answer" id="m4">✅ They're <b>Amy's</b> glasses.<br><small>要加 's 表示所有</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mini Quiz -->
+  <h3 style="margin-top:26px">⚡ 快問快答小測驗</h3>
+  <div id="quizBox" style="margin-top:12px"></div>
+  <div class="btns" style="margin-top:10px">
+    <button class="primary" onclick="nextQuiz()">下一題 ▶</button>
+    <div style="align-self:center;font-family:var(--font-display);font-size:14px;color:#7c6f9a" id="quizScore">答對：0 / 0</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 第六關 STORY ═══════════════════════ -->
+<section class="panel" id="story">
+  <div class="completed-stamp" id="s6-done">✓ 完成</div>
+  <div class="stage-title">
+    <div>
+      <div class="section-header"><div class="section-num">6</div><h2>故事任務</h2></div>
+      <p class="subtitle">讀故事不用每個字翻譯，抓：誰、在哪裡、發生什麼事。</p>
+    </div>
+    <div class="stage-badge">43–55 分鐘</div>
+  </div>
+
+  <div class="grid">
+    <div class="col-6">
+      <div class="reading">
+        I'm <span class="highlight">Boka's water bottle</span>.<br><br>
+        He takes me to <span class="highlight">school</span>,<br>
+        to his <span class="highlight">friend's house</span>,<br>
+        and to the <span class="highlight">park</span>.<br><br>
+        One day, he takes me to the park<br>
+        and leaves me on the <span class="highlight">bench</span>.<br><br>
+        A boy picks me up and says,<br>
+        "<span class="highlight">Whose water bottle is it?</span>"<br><br>
+        Boka comes back for me.
+      </div>
+      <div class="btns" style="margin-top:12px">
+        <button class="speak-btn" onclick="speakStory()">🔊 唸整篇故事</button>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="practice-card">
+        <h3>🕵️ 偵探問題</h3>
+        <ol style="padding-left:18px;line-height:2.2;font-family:var(--font-display);font-weight:700;font-size:16px">
+          <li>主角是誰？</li>
+          <li>Boka 把水壺帶去哪裡？</li>
+          <li>水壺被留在哪裡？</li>
+          <li>男孩問了什麼？</li>
+          <li>最後 Boka 有沒有回來找水壺？</li>
+        </ol>
+        <div class="btns">
+          <button class="primary" onclick="toggle('storyAns')">👁 看答案</button>
+        </div>
+        <div class="answer" id="storyAns">
+          1. 主角是 Boka 的水壺。<br>
+          2. school（學校）、friend's house（朋友家）、park（公園）<br>
+          3. 留在公園的 bench（長椅）上。<br>
+          4. "Whose water bottle is it?"<br>
+          5. 有，Boka comes back for me. ✅
+        </div>
+      </div>
+      <div class="good-note">
+        💬 加分英文回答：<br>
+        <b>Whose water bottle is it?</b><br>
+        <b>It's Boka's water bottle.</b>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 第七關 PHONICS ═══════════════════════ -->
+<section class="panel" id="phonics">
+  <div class="completed-stamp" id="s7-done">✓ 完成</div>
+  <div class="stage-title">
+    <div>
+      <div class="section-header"><div class="section-num">7</div><h2>自然發音 sp / st / sk</h2></div>
+      <p class="subtitle">看到開頭字母組合，幫你猜怎麼唸。</p>
+    </div>
+    <div class="stage-badge">55–58 分鐘</div>
+  </div>
+
+  <div class="grid">
+    <div class="col-4">
+      <div class="phonics-card">
+        <div class="phonics-cluster">sp</div>
+        <div class="phonics-words">spoon ／ spy</div>
+        <button class="primary" onclick="speakSlow('spoon')">🔊 spoon</button>
+        <button class="speak-btn" style="margin-top:8px" onclick="speakSlow('spy')">🔊 spy</button>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="phonics-card">
+        <div class="phonics-cluster">st</div>
+        <div class="phonics-words">star ／ storm</div>
+        <button class="primary" onclick="speakSlow('star')">🔊 star</button>
+        <button class="speak-btn" style="margin-top:8px" onclick="speakSlow('storm')">🔊 storm</button>
+      </div>
+    </div>
+    <div class="col-4">
+      <div class="phonics-card">
+        <div class="phonics-cluster">sk</div>
+        <div class="phonics-words">ski ／ sky</div>
+        <button class="primary" onclick="speakSlow('ski')">🔊 ski</button>
+        <button class="speak-btn" style="margin-top:8px" onclick="speakSlow('sky')">🔊 sky</button>
+      </div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:22px">練習：猜唸法再按聽</h3>
+  <div style="background:#fff;border:2px solid #e8d5f5;border-radius:16px;padding:16px;margin-top:10px">
+    <div class="phonics-table-row">
+      <div class="phonics-cluster-small">sp</div>
+      <div class="phonics-word">spoon</div>
+      <button class="speak-btn" onclick="speakSlow('spoon')">🔊 唸</button>
+    </div>
+    <div class="phonics-table-row">
+      <div class="phonics-cluster-small">sp</div>
+      <div class="phonics-word">spy</div>
+      <button class="speak-btn" onclick="speakSlow('spy')">🔊 唸</button>
+    </div>
+    <div class="phonics-table-row">
+      <div class="phonics-cluster-small">st</div>
+      <div class="phonics-word">star</div>
+      <button class="speak-btn" onclick="speakSlow('star')">🔊 唸</button>
+    </div>
+    <div class="phonics-table-row">
+      <div class="phonics-cluster-small">st</div>
+      <div class="phonics-word">storm</div>
+      <button class="speak-btn" onclick="speakSlow('storm')">🔊 唸</button>
+    </div>
+    <div class="phonics-table-row">
+      <div class="phonics-cluster-small">sk</div>
+      <div class="phonics-word">ski</div>
+      <button class="speak-btn" onclick="speakSlow('ski')">🔊 唸</button>
+    </div>
+    <div class="phonics-table-row">
+      <div class="phonics-cluster-small">sk</div>
+      <div class="phonics-word">sky</div>
+      <button class="speak-btn" onclick="speakSlow('sky')">🔊 唸</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 最後總挑戰 ═══════════════════════ -->
+
+<!-- ═══════════════════════ 第八關 EXTRA 30 MIN ═══════════════════════ -->
+<section class="panel" id="extra30">
+  <div class="completed-stamp" id="s8-done">✓ 完成</div>
+  <div class="stage-title">
+    <div>
+      <div class="section-header"><div class="section-num">8</div><h2>加長 30 分鐘備用闖關</h2></div>
+      <p class="subtitle">如果一小時提早教完，就接這裡。不要開新文法，讓學生把 Whose 句型練到熟。</p>
+    </div>
+    <div class="stage-badge">60–88 分鐘</div>
+  </div>
+
+  <div class="good-note" style="margin-bottom:18px">
+    ✅ 老師提醒：這 30 分鐘不是加難，而是加「熟練度」。順序建議：單字消失 → 's 組裝 → is it / are they → 角色扮演。
+  </div>
+
+  <h3>第八關 A｜拉霸機單字挑戰 5–7 分鐘</h3>
+  <p class="subtitle">拉霸機滾動後停下來，判斷中文和英文是否配對正確！</p>
+
+  <!-- SLOT MACHINE -->
+  <div class="slot-wrap">
+    <div class="slot-machine">
+      <div class="slot-lights" id="slotLights"></div>
+
+      <!-- HUD -->
+      <div class="slot-hud">
+        <div class="slot-hud-item">🪙 硬幣<span id="slotCoins">10</span></div>
+        <div class="slot-hud-item">⭐ 得分<span id="slotScore">0</span></div>
+        <div class="slot-hud-item">🔥 連對<span id="slotStreak">0</span></div>
+        <div class="slot-hud-item">📋 題數<span id="slotRound">0</span> / 8</div>
+      </div>
+
+      <!-- Reels -->
+      <div class="slot-reels">
+        <div class="slot-reel-box">
+          <div class="slot-reel-label">中文</div>
+          <div class="slot-reel" id="reelZH">
+            <div class="slot-item" id="reelZHItem">🎰</div>
+          </div>
+        </div>
+        <div class="slot-vs">VS</div>
+        <div class="slot-reel-box">
+          <div class="slot-reel-label">英文</div>
+          <div class="slot-reel" id="reelEN">
+            <div class="slot-item" id="reelENItem">🎰</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result banner -->
+      <div class="slot-banner" id="slotBanner"></div>
+
+      <!-- Buttons -->
+      <div class="btns" style="justify-content:center;margin-top:18px">
+        <button class="primary slot-pull-btn" id="slotPullBtn" onclick="slotPull()">🎰 拉霸！</button>
+        <button class="secondary" id="slotMatchBtn" onclick="slotAnswer(true)" style="display:none">✅ 配對正確</button>
+        <button class="secondary" id="slotNoMatchBtn" onclick="slotAnswer(false)" style="display:none">❌ 配對錯誤</button>
+        <button class="secondary" onclick="slotReset()">🔄 重玩</button>
+      </div>
+      <div style="text-align:center;font-family:var(--font-display);font-size:13px;color:#a78bfa;margin-top:10px">
+        拉完霸後判斷中文和英文是否配對正確，按按鈕作答！
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Panel -->
+  <div class="slot-gameover" id="slotGameover" style="display:none">
+    <div class="slot-gameover-emoji" id="slotGameoverEmoji">🏆</div>
+    <div class="slot-gameover-title" id="slotGameoverTitle">遊戲結束！</div>
+    <div class="slot-gameover-msg" id="slotGameoverMsg"></div>
+    <button class="primary" onclick="slotReset()" style="margin-top:16px">🎰 再玩一次</button>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════ 打地鼠 WHACK ═══════════════════════ -->
+<section class="panel" id="whackgame">
+  <div class="section-header"><div class="section-num">🎯</div><h2>打地鼠：點正確單字！</h2></div>
+  <p class="subtitle">畫面顯示中文，快速點擊對應的英文！每題 5 秒，限時 30 秒。答對 +1，答錯 -1 命。</p>
+
+  <div class="whack-hud">
+    <div class="whack-hud-item">⭐ 分數<span id="whackScore">0</span></div>
+    <div class="whack-hud-item">❤️ 剩餘<span id="whackLives">3</span></div>
+    <div class="whack-hud-item">🔥 連擊<span id="whackStreak">0</span></div>
+    <div class="whack-timer-bar"><div class="whack-timer-fill" id="whackTimerBar" style="width:100%"></div></div>
+    <div class="whack-hud-item">⏱ 每題<span id="whackTime">5</span>s｜總<span id="whackTotalTime">30</span>s</div>
+  </div>
+
+  <div class="whack-question" id="whackQuestion">按「開始」來玩！</div>
+
+  <div class="whack-grid" id="whackGrid">
+    <div class="whack-cell hidden" data-word="backpack">backpack</div>
+    <div class="whack-cell hidden" data-word="jacket">jacket</div>
+    <div class="whack-cell hidden" data-word="watch">watch</div>
+    <div class="whack-cell hidden" data-word="umbrella">umbrella</div>
+    <div class="whack-cell hidden" data-word="smartphone">smartphone</div>
+    <div class="whack-cell hidden" data-word="water bottle">water bottle</div>
+    <div class="whack-cell hidden" data-word="keys">keys</div>
+    <div class="whack-cell hidden" data-word="glasses">glasses</div>
+  </div>
+
+  <div class="btns">
+    <button class="primary" id="whackStartBtn" onclick="startWhack()">🎯 開始打地鼠！</button>
+    <button class="secondary" onclick="resetWhack()">🔄 重玩</button>
+  </div>
+  <div class="answer" id="whackResult" style="margin-top:12px"></div>
+</section>
+
+<!-- ═══════════════════════ 句子重組 SCRAMBLE ═══════════════════════ -->
+<section class="panel" id="scramble">
+  <div class="section-header"><div class="section-num">🧩</div><h2>句子重組挑戰</h2></div>
+  <p class="subtitle">把打亂的單字方塊，重新排成正確英文句子。點擊加入 → 再點移除。</p>
+
+  <div class="scramble-progress" id="scrambleDots"></div>
+
+  <div class="scramble-area" id="scrambleArea">
+    <div class="mini-title" id="scrambleZhHint" style="margin-bottom:8px"></div>
+    <div class="scramble-answer-zone" id="scrambleAnswer"></div>
+    <div class="scramble-bank" id="scrambleBank"></div>
+    <div class="scramble-result" id="scrambleResult"></div>
+  </div>
+
+  <div class="btns">
+    <button class="primary" onclick="checkScramble()">✓ 確認答案</button>
+    <button class="secondary" onclick="clearScramble()">🗑 清空重排</button>
+    <button class="secondary" onclick="nextScramble()">▶ 下一題</button>
+  </div>
+  <div style="font-family:var(--font-display);font-size:14px;color:#7c6f9a;margin-top:12px">
+    🏅 得分：<span id="scrambleScore">0</span> / <span id="scrambleTotal">0</span>
+  </div>
+</section>
+
+<!-- ═══════════════════════ 失物招領報告 REPORT ═══════════════════════ -->
+<section class="panel" id="report">
+  <div class="section-header"><div class="section-num">📋</div><h2>失物招領報告書</h2></div>
+  <p class="subtitle">老師念出線索，學生根據線索判斷，填出正確英文報告！</p>
+
+  <div class="grid">
+    <!-- LEFT: Clue card + controls -->
+    <div class="col-6">
+      <div style="background:linear-gradient(135deg,#1a1040,#2d1b69);border:2px solid rgba(139,92,246,.4);border-radius:18px;padding:22px;margin-bottom:14px">
+        <div style="font-family:var(--font-display);font-weight:900;font-size:12px;color:#a78bfa;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px">🔍 偵探線索</div>
+        <div id="reportClueBox" style="font-family:var(--font-display);font-size:20px;font-weight:900;color:#e0d7ff;line-height:1.8;min-height:90px">
+          按「抽線索」開始任務！
+        </div>
+      </div>
+      <div class="btns">
+        <button class="primary" onclick="drawClue()">🎲 抽線索</button>
+        <button class="secondary" onclick="resetReport()">🔄 重置</button>
+      </div>
+
+      <div class="detective-note" style="margin-top:16px">
+        🕵️ 根據線索判斷：<br>
+        一個東西 → <b>is it？ / It's</b><br>
+        很多東西 → <b>are they？/ They're</b><br>
+        人名後面加 <b>'s</b>
+      </div>
+    </div>
+
+    <!-- RIGHT: Student fills in report -->
+    <div class="col-6">
+      <div class="report-form" id="reportForm" style="opacity:.45;pointer-events:none;transition:.3s">
+        <div class="report-stamp" id="reportStamp">CASE<br>SOLVED<br>✓</div>
+
+        <div style="font-family:var(--font-display);font-weight:900;font-size:13px;color:#a78bfa;letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px">📋 Lost and Found Report</div>
+
+        <!-- Q blank -->
+        <div class="report-field">
+          <span class="report-label">❓ 問句（Whose… is it? / are they?）</span>
+          <div class="report-blank-row">
+            <span class="report-blank-word">Whose</span>
+            <div class="report-blank" id="blankItem" onclick="cycleBlank('blankItem','items')">___</div>
+            <div class="report-blank" id="blankVerb" onclick="cycleBlank('blankVerb','verbs')">___</div>
+            <span class="report-blank-word">?</span>
+          </div>
+          <div style="font-size:12px;color:#a78bfa;font-family:var(--font-display);font-weight:700;margin-top:6px">👆 點空格選擇正確單字</div>
+        </div>
+
+        <!-- A blank -->
+        <div class="report-field" style="margin-top:18px">
+          <span class="report-label">✅ 回答（It's / They're … 's …）</span>
+          <div class="report-blank-row">
+            <div class="report-blank" id="blankPronoun" onclick="cycleBlank('blankPronoun','pronouns')">___</div>
+            <div class="report-blank" id="blankOwner" onclick="cycleBlank('blankOwner','owners')">___</div>
+            <span class="report-blank-word" style="font-size:13px">'s</span>
+            <div class="report-blank" id="blankItemA" onclick="cycleBlank('blankItemA','items')">___</div>
+            <span class="report-blank-word">.</span>
+          </div>
+        </div>
+
+        <div class="btns" style="margin-top:20px">
+          <button class="primary" onclick="checkReport()">✓ 提交報告</button>
+          <button class="speak-btn" id="reportSpeakBtn" onclick="speakReport()" style="display:none">🔊 唸報告</button>
+        </div>
+
+        <div class="report-feedback" id="reportFeedback" style="display:none;margin-top:14px;border-radius:14px;padding:14px;font-family:var(--font-display);font-weight:900;font-size:16px"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="final">
+  <div class="section-header"><div class="section-num">🏆</div><h2>最後總挑戰</h2></div>
+  <p class="subtitle">答完四題，今天偵探任務完成！</p>
+
+  <div class="grid">
+    <div class="col-6">
+      <div class="practice-card">
+        <div class="mini-title">1</div>
+        <div class="question">這是誰的手錶？</div>
+        <div class="btns">
+          <button class="primary" onclick="toggle('f1')">👁 看英文</button>
+          <button class="secondary" onclick="speak('Whose watch is it?')">🔊 唸</button>
+        </div>
+        <div class="answer" id="f1">Whose watch is it?</div>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="practice-card">
+        <div class="mini-title">2</div>
+        <div class="question">這是 Kevin 的手錶。</div>
+        <div class="btns">
+          <button class="primary" onclick="toggle('f2')">👁 看英文</button>
+          <button class="secondary" onclick="speak(`It's Kevin's watch.`)">🔊 唸</button>
+        </div>
+        <div class="answer" id="f2">It's Kevin's watch.</div>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="practice-card">
+        <div class="mini-title">3</div>
+        <div class="question">這些是誰的鑰匙？</div>
+        <div class="btns">
+          <button class="primary" onclick="toggle('f3')">👁 看英文</button>
+          <button class="secondary" onclick="speak('Whose keys are they?')">🔊 唸</button>
+        </div>
+        <div class="answer" id="f3">Whose keys are they?</div>
+      </div>
+    </div>
+    <div class="col-6">
+      <div class="practice-card">
+        <div class="mini-title">4</div>
+        <div class="question">它們是媽媽的鑰匙。</div>
+        <div class="btns">
+          <button class="primary" onclick="toggle('f4')">👁 看英文</button>
+          <button class="secondary" onclick="speak(`They're Mom's keys.`)">🔊 唸</button>
+        </div>
+        <div class="answer" id="f4">They're Mom's keys.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="final-badge" id="finalBadge" style="display:none">
+    🏆 任務完成！你會問「這是誰的東西」了！恭喜升級為失物招領偵探！🕵️✨
+  </div>
+  <div class="btns" style="margin-top:16px">
+    <button class="primary" onclick="showFinal()">🎉 完成任務！</button>
+  </div>
+</section>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+
+(function(){
+  'use strict';
+
+  function $(id){ return document.getElementById(id); }
+  function $all(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+
+  // ─── TOAST ───
+  window.showToast = function(msg, duration){
+    duration = duration || 2200;
+    var t = $('toast');
+    if(!t){ return; }
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(function(){ t.classList.remove('show'); }, duration);
+  };
+
+  // ─── SPEECH ───
+  window.speak = function(text){
+    if(!('speechSynthesis' in window)){
+      window.showToast('⚠️ 瀏覽器不支援語音');
+      return;
+    }
+    try{
+      window.speechSynthesis.cancel();
+      if(!text){ return; }
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.lang = 'en-US';
+      u.rate = 0.82;
+      u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    }catch(err){ window.showToast('⚠️ 語音播放失敗'); }
+  };
+
+  window.speakSlow = function(text){
+    if(!('speechSynthesis' in window)){ window.showToast('⚠️ 瀏覽器不支援語音'); return; }
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(text));
+      u.lang='en-US'; u.rate=0.6; u.pitch=1;
+      window.speechSynthesis.speak(u);
+    }catch(err){ window.showToast('⚠️ 語音播放失敗'); }
+  };
+
+  window.speakStory = function(){
+    window.speak("I'm Boka's water bottle. He takes me to school, to his friend's house, and to the park. One day, he takes me to the park and leaves me on the bench. A boy picks me up and says, Whose water bottle is it? Boka comes back for me.");
+  };
+
+  // ─── SIMPLE UI ───
+  window.toggle = function(id){ var el=$(id); if(el){ el.classList.toggle('show'); } };
+  window.flip = function(card){
+    if(!card){ return; }
+    card.classList.toggle('cover');
+    if(!card.classList.contains('cover')){ window.showToast('✅ 翻開！'); }
+  };
+  window.coverAllCards = function(){
+    $all('.flashcard').forEach(function(c){ c.classList.add('cover'); });
+    window.showToast('🃏 全部蓋牌了！');
+  };
+
+  // ─── SCORE ───
+  var score = 0;
+  window.addScore = function(){
+    score += 1;
+    var el=$('score'); if(el){ el.textContent=score; }
+    if(score>=8){ window.showToast('🏆 偵探升級！滿分！'); }
+    else if(score>=6){ window.showToast('🎉 六題過關！繼續加油！'); }
+    else{ window.showToast('⭐ +1 分！共 '+score+' 分'); }
+  };
+  window.resetScore = function(){ score=0; var el=$('score'); if(el){ el.textContent='0'; } window.showToast('🔄 分數歸零'); };
+
+  // ─── PROGRESS ───
+  var progress = 0;
+  var TOTAL = 8;
+  function updateProgress(){
+    var pct = (progress/TOTAL)*100;
+    var pb=$('progressBar'), gb=$('globalBar'), pl=$('progressLabel');
+    if(pb){ pb.style.width=pct+'%'; }
+    if(gb){ gb.style.width=pct+'%'; }
+    if(pl){ pl.textContent='完成進度：'+progress+' / '+TOTAL+' 關'; }
+    for(var i=1;i<=TOTAL;i++){
+      var stamp=$('s'+i+'-done');
+      if(stamp){ stamp.classList.toggle('show', i<=progress); }
+    }
+  }
+  window.addProgress = function(){
+    if(progress>=TOTAL){ window.showToast('🏆 全部完成了！'); return; }
+    progress += 1;
+    updateProgress();
+    window.showToast('✅ 完成第 '+progress+' 關！');
+  };
+  window.resetProgress = function(){ progress=0; updateProgress(); window.showToast('🔄 進度重置'); };
+
+  // ─── DRAG & DROP + TAP MODE ───
+  var dragged = null;
+  var selectedToken = null;
+
+  function clearSelected(){
+    if(selectedToken){ selectedToken.classList.remove('selected'); }
+    selectedToken = null;
+    $all('.bucket').forEach(function(b){ b.classList.remove('tap-target'); });
+  }
+  function moveTokenTo(token, target){
+    if(!token || !target){ return; }
+    token.classList.remove('correct','wrong','selected');
+    token.style.opacity = '1';
+    target.appendChild(token);
+    clearSelected();
+  }
+  function selectToken(token){
+    if(selectedToken === token){ clearSelected(); return; }
+    clearSelected();
+    selectedToken = token;
+    token.classList.add('selected');
+    $all('.bucket').forEach(function(b){ b.classList.add('tap-target'); });
+    var bank=$('tokenBank'); if(bank){ bank.classList.add('tap-target'); }
+    window.showToast('請點一個籃子放入：'+(token.dataset.word || token.textContent));
+  }
+
+  window.initDrag = function(){
+    var tokens = $all('.token');
+    var buckets = $all('.bucket');
+    var bank = $('tokenBank');
+
+    tokens.forEach(function(token){
+      token.setAttribute('draggable','true');
+
+      token.addEventListener('dragstart', function(e){
+        dragged = token;
+        token.style.opacity = '.45';
+        if(e.dataTransfer){
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', token.dataset.word || token.textContent || 'token');
+        }
+      });
+      token.addEventListener('dragend', function(){
+        token.style.opacity = '1';
+        dragged = null;
+      });
+
+      // 點選模式：手機、平板、觸控白板都能用
+      token.addEventListener('click', function(e){
+        e.preventDefault();
+        e.stopPropagation();
+        selectToken(token);
+      });
+
+      // Touch drag support for tablets
+      var touchStartX, touchStartY, touchClone = null;
+      token.addEventListener('touchstart', function(e){
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, {passive:true});
+      token.addEventListener('touchmove', function(e){
+        var dx = e.touches[0].clientX - touchStartX;
+        var dy = e.touches[0].clientY - touchStartY;
+        if(!touchClone && (Math.abs(dx)>8 || Math.abs(dy)>8)){
+          // Start drag clone
+          touchClone = token.cloneNode(true);
+          touchClone.style.cssText = 'position:fixed;z-index:9999;pointer-events:none;opacity:.85;margin:0;transform:scale(1.08);transition:none;border-color:var(--purple);background:#f5f0ff;';
+          touchClone.style.width = token.offsetWidth + 'px';
+          document.body.appendChild(touchClone);
+          token.style.opacity = '0.4';
+          dragged = token;
+        }
+        if(touchClone){
+          e.preventDefault();
+          touchClone.style.left = (e.touches[0].clientX - touchClone.offsetWidth/2) + 'px';
+          touchClone.style.top = (e.touches[0].clientY - touchClone.offsetHeight/2) + 'px';
+          // Highlight drop target underneath
+          touchClone.style.display = 'none';
+          var el = document.elementFromPoint(e.touches[0].clientX, e.touches[0].clientY);
+          touchClone.style.display = '';
+          $all('.bucket').forEach(function(b){ b.classList.remove('drag-over'); });
+          var dropTarget = el ? el.closest('.bucket, #tokenBank') : null;
+          if(dropTarget){ dropTarget.classList.add('drag-over'); }
+        }
+      }, {passive:false});
+      token.addEventListener('touchend', function(e){
+        if(touchClone){
+          touchClone.remove(); touchClone = null;
+          token.style.opacity = '1';
+          var touch = e.changedTouches[0];
+          var el = document.elementFromPoint(touch.clientX, touch.clientY);
+          var dropTarget = el ? el.closest('.bucket, #tokenBank') : null;
+          $all('.bucket').forEach(function(b){ b.classList.remove('drag-over'); });
+          if(dropTarget && dragged){ moveTokenTo(dragged, dropTarget); }
+          dragged = null;
+        }
+      }, {passive:true});
+    });
+
+    function setupDropZone(zone){
+      if(!zone){ return; }
+      zone.addEventListener('dragover', function(e){ e.preventDefault(); zone.classList.add('drag-over'); });
+      zone.addEventListener('dragleave', function(){ zone.classList.remove('drag-over'); });
+      zone.addEventListener('drop', function(e){
+        e.preventDefault();
+        zone.classList.remove('drag-over');
+        if(dragged){ moveTokenTo(dragged, zone); dragged = null; }
+      });
+      zone.addEventListener('click', function(e){
+        if(e.target && e.target.classList && e.target.classList.contains('token')){ return; }
+        if(selectedToken){ moveTokenTo(selectedToken, zone); }
+      });
+    }
+
+    buckets.forEach(setupDropZone);
+    setupDropZone(bank);
+  };
+
+  window.checkDrag = function(){
+    var correct=0, total=0;
+    $all('.bucket').forEach(function(bucket){
+      var accept = bucket.dataset.accept;
+      var bucketCorrect = true;
+      $all('.token', bucket).forEach(function(t){
+        total += 1;
+        if(t.dataset.type === accept){
+          correct += 1;
+          t.classList.add('correct');
+          t.classList.remove('wrong');
+        }else{
+          bucketCorrect = false;
+          t.classList.add('wrong');
+          t.classList.remove('correct');
+        }
+      });
+      bucket.classList.toggle('correct-bucket', total>0 && bucketCorrect && $all('.token', bucket).length>0);
+      bucket.classList.toggle('wrong-bucket', !bucketCorrect);
+    });
+    var remaining = $('tokenBank') ? $all('.token', $('tokenBank')).length : 0;
+    var result = $('dragResult');
+    if(!result){ return; }
+    if(remaining>0){ result.innerHTML = '⚠️ 還有 '+remaining+' 個字沒有分類！'; }
+    else if(correct===total && total>0){ result.innerHTML = '🎉 完全正確！全部 '+total+' 個都對了！'; window.showToast('🏆 拖曳分類完美！'); }
+    else{ result.innerHTML = '🔴 '+correct+' / '+total+' 正確。紅色的再重新拖拖看！'; }
+    result.classList.add('show');
+  };
+
+  window.resetDrag = function(){
+    clearSelected();
+    var bank=$('tokenBank');
+    if(!bank){ return; }
+    $all('.token').forEach(function(t){
+      t.classList.remove('correct','wrong','selected');
+      t.style.opacity='1';
+      bank.appendChild(t);
+    });
+    var r=$('dragResult'); if(r){ r.classList.remove('show'); r.innerHTML=''; }
+    $all('.bucket').forEach(function(b){ b.classList.remove('correct-bucket','wrong-bucket','drag-over','tap-target'); });
+    bank.classList.remove('tap-target');
+    window.showToast('🔄 重置分類');
+  };
+
+  // ─── RANDOM PROMPT ───
+  var prompts = [
+    {show:'jacket / Kevin', ans:"Whose jacket is it?<br>It's Kevin's jacket.", say:"Whose jacket is it? It's Kevin's jacket."},
+    {show:'watch / Amy', ans:"Whose watch is it?<br>It's Amy's watch.", say:"Whose watch is it? It's Amy's watch."},
+    {show:'water bottle / Boka', ans:"Whose water bottle is it?<br>It's Boka's water bottle.", say:"Whose water bottle is it? It's Boka's water bottle."},
+    {show:'smartphone / Ben', ans:"Whose smartphone is it?<br>It's Ben's smartphone.", say:"Whose smartphone is it? It's Ben's smartphone."},
+    {show:'keys / Mom', ans:"Whose keys are they?<br>They're Mom's keys.", say:"Whose keys are they? They're Mom's keys."},
+    {show:'glasses / Dad', ans:"Whose glasses are they?<br>They're Dad's glasses.", say:"Whose glasses are they? They're Dad's glasses."},
+    {show:'backpack / Boka', ans:"Whose backpack is it?<br>It's Boka's backpack.", say:"Whose backpack is it? It's Boka's backpack."},
+    {show:'umbrella / Amy', ans:"Whose umbrella is it?<br>It's Amy's umbrella.", say:"Whose umbrella is it? It's Amy's umbrella."}
+  ];
+  var currentPrompt = null;
+  window.newPrompt = function(){
+    var prev = currentPrompt;
+    var guard = 0;
+    do{ currentPrompt = prompts[Math.floor(Math.random()*prompts.length)]; guard++; }
+    while(currentPrompt===prev && prompts.length>1 && guard<10);
+    var p=$('randomPrompt'); if(p){ p.textContent=currentPrompt.show; }
+    var ans=$('randomAnswer'); if(ans){ ans.innerHTML=currentPrompt.ans; ans.classList.remove('show'); }
+    var btn=$('speakAnsBtn'); if(btn){ btn.style.display='none'; }
+    if('speechSynthesis' in window){ window.speechSynthesis.cancel(); }
+  };
+  window.showRandomAns = function(){
+    if(!currentPrompt){ window.showToast('先按「出題」！'); return; }
+    var ans=$('randomAnswer'); if(ans){ ans.classList.add('show'); }
+    var btn=$('speakAnsBtn'); if(btn){ btn.style.display='inline-flex'; }
+  };
+  window.speakRandomAns = function(){ if(currentPrompt){ window.speak(currentPrompt.say); } };
+
+  // ─── QUIZ ───
+  var quizData = [
+    {q:'jacket — 用哪個動詞？', opts:['is it','are they','am I','is they'], ans:0},
+    {q:'glasses — 用哪個動詞？', opts:['is it','are they','is they','am it'], ans:1},
+    {q:'Kevin 的東西要怎麼說？', opts:["Kevin's",'Kevins','Kevin is','Kevin are'], ans:0},
+    {q:'"Whose watch ___ it?" 填空', opts:['is','are','am','were'], ans:0},
+    {q:'"Whose keys ___ they?" 填空', opts:['is','are','am','was'], ans:1},
+    {q:'keys / glasses 是什麼數？', opts:['複數 (many)','單數 (one)','不確定','兩個都可以'], ans:0},
+    {q:'watch / jacket 用哪個回答開頭？', opts:["It's","They're","I'm","We're"], ans:0},
+    {q:'keys / glasses 用哪個回答開頭？', opts:["They're","It's","I'm","He's"], ans:0}
+  ];
+  var quizIndex=0, quizCorrect=0, quizTotal=0;
+
+  window.renderQuiz = function(){
+    var q=quizData[quizIndex % quizData.length];
+    var box=$('quizBox'); if(!box){ return; }
+    var buttons = q.opts.map(function(o,i){ return '<button class="quiz-opt" data-choice="'+i+'">'+o+'</button>'; }).join('');
+    box.innerHTML = '<div class="practice-card"><div class="question" style="font-size:19px">'+q.q+'</div><div class="quiz-options" id="quizOpts">'+buttons+'</div><div class="quiz-feedback" id="quizFeedback"></div></div>';
+    $all('.quiz-opt', box).forEach(function(btn){
+      btn.addEventListener('click', function(){ window.answerQuiz(Number(btn.dataset.choice)); });
+    });
+  };
+  window.answerQuiz = function(chosen){
+    var q=quizData[quizIndex % quizData.length];
+    quizTotal += 1;
+    $all('.quiz-opt').forEach(function(o,i){
+      o.disabled = true;
+      if(i===q.ans){ o.classList.add('correct-opt'); }
+      if(i===chosen && i!==q.ans){ o.classList.add('wrong-opt'); }
+    });
+    var fb=$('quizFeedback');
+    if(chosen===q.ans){
+      quizCorrect += 1;
+      if(fb){ fb.innerHTML='<span style="color:var(--green)">✅ 正確！</span>'; }
+      window.showToast('🎉 答對了！');
+    }else{
+      if(fb){ fb.innerHTML='<span style="color:var(--red)">❌ 答案是：'+q.opts[q.ans]+'</span>'; }
+    }
+    var qs=$('quizScore'); if(qs){ qs.textContent='答對：'+quizCorrect+' / '+quizTotal; }
+  };
+  window.nextQuiz = function(){ quizIndex += 1; window.renderQuiz(); };
+
+
+  // ─── EXTRA 30 MIN ROLEPLAY ───
+  var roleplayPrompts = [
+    {show:'watch / Kevin', ans:"Whose watch is it?<br>It's Kevin's watch.", say:"Whose watch is it? It's Kevin's watch."},
+    {show:'umbrella / Amy', ans:"Whose umbrella is it?<br>It's Amy's umbrella.", say:"Whose umbrella is it? It's Amy's umbrella."},
+    {show:'water bottle / Boka', ans:"Whose water bottle is it?<br>It's Boka's water bottle.", say:"Whose water bottle is it? It's Boka's water bottle."},
+    {show:'keys / Mom', ans:"Whose keys are they?<br>They're Mom's keys.", say:"Whose keys are they? They're Mom's keys."},
+    {show:'glasses / Dad', ans:"Whose glasses are they?<br>They're Dad's glasses.", say:"Whose glasses are they? They're Dad's glasses."},
+    {show:'backpack / Amy', ans:"Whose backpack is it?<br>It's Amy's backpack.", say:"Whose backpack is it? It's Amy's backpack."},
+    {show:'jacket / Kevin', ans:"Whose jacket is it?<br>It's Kevin's jacket.", say:"Whose jacket is it? It's Kevin's jacket."},
+    {show:'smartphone / Ben', ans:"Whose smartphone is it?<br>It's Ben's smartphone.", say:"Whose smartphone is it? It's Ben's smartphone."}
+  ];
+  var currentRoleplay = null;
+  window.newRoleplay = function(){
+    var prev = currentRoleplay, guard = 0;
+    do{ currentRoleplay = roleplayPrompts[Math.floor(Math.random()*roleplayPrompts.length)]; guard++; }
+    while(currentRoleplay===prev && roleplayPrompts.length>1 && guard<10);
+    var p=$('extraRolePrompt'); if(p){ p.textContent=currentRoleplay.show; }
+    var ans=$('extraRoleAnswer'); if(ans){ ans.innerHTML=currentRoleplay.ans; ans.classList.remove('show'); }
+    var btn=$('roleplaySpeakBtn'); if(btn){ btn.style.display='none'; }
+  };
+  window.showRoleplayAns = function(){
+    if(!currentRoleplay){ window.showToast('先按「角色扮演出題」！'); return; }
+    var ans=$('extraRoleAnswer'); if(ans){ ans.classList.add('show'); }
+    var btn=$('roleplaySpeakBtn'); if(btn){ btn.style.display='inline-flex'; }
+  };
+  window.speakRoleplayAns = function(){ if(currentRoleplay){ window.speak(currentRoleplay.say); } };
+
+  // ═══════════════════════════════════════════
+  // ─── SLOT MACHINE GAME ───
+  // ═══════════════════════════════════════════
+  var slotWords = [
+    {zh:'外套',   en:'jacket'},
+    {zh:'手機',   en:'smartphone'},
+    {zh:'雨傘',   en:'umbrella'},
+    {zh:'手錶',   en:'watch'},
+    {zh:'水壺',   en:'water bottle'},
+    {zh:'鑰匙',   en:'keys'},
+    {zh:'眼鏡',   en:'glasses'},
+    {zh:'後背包', en:'backpack'},
+  ];
+  var slotState = {
+    coins:10, score:0, streak:0, round:0,
+    spinning:false, answered:false,
+    currentZH:null, currentEN:null, isMatch:null,
+    queue:[], done:false
+  };
+
+  // Init blinking lights
+  (function initLights(){
+    var l = document.getElementById('slotLights');
+    if(!l) return;
+    for(var i=0;i<12;i++){
+      var d=document.createElement('div'); d.className='slot-light';
+      d.style.animationDelay=(i*0.08)+'s'; l.appendChild(d);
+    }
+  })();
+
+  function slotUpdateHUD(){
+    var c=$('slotCoins'),s=$('slotScore'),st=$('slotStreak'),r=$('slotRound');
+    if(c) c.textContent=slotState.coins;
+    if(s) s.textContent=slotState.score;
+    if(st) st.textContent=slotState.streak>1?slotState.streak+'🔥':slotState.streak;
+    if(r) r.textContent=slotState.round;
+  }
+
+  function slotBuildQueue(){
+    // Each of 8 words appears once as correct pair + inject ~4 mismatches
+    var q=[];
+    var words=slotWords.slice();
+    // correct pairs
+    words.forEach(function(w){ q.push({zh:w.zh, en:w.en, match:true}); });
+    // wrong pairs: shuffle en values and pair with different zh
+    var shuffledEn=slotWords.map(function(w){return w.en;});
+    for(var i=shuffledEn.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=shuffledEn[i];shuffledEn[i]=shuffledEn[j];shuffledEn[j]=t;}
+    var wrongCount=0;
+    slotWords.forEach(function(w,i){
+      if(shuffledEn[i]!==w.en && wrongCount<4){
+        q.push({zh:w.zh, en:shuffledEn[i], match:false});
+        wrongCount++;
+      }
+    });
+    // Shuffle the full queue
+    for(var i=q.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=q[i];q[i]=q[j];q[j]=t;}
+    return q;
+  }
+
+  window.slotPull = function(){
+    if(slotState.spinning || slotState.done) return;
+    if(slotState.coins<=0){ window.showToast('🪙 硬幣用完了！'); slotFinish(); return; }
+    if(!slotState.queue.length) slotState.queue=slotBuildQueue();
+
+    slotState.spinning=true;
+    slotState.answered=false;
+    slotState.coins--;
+    slotUpdateHUD();
+
+    var pullBtn=$('slotPullBtn'); if(pullBtn) pullBtn.style.display='none';
+    var matchBtn=$('slotMatchBtn'); if(matchBtn) matchBtn.style.display='none';
+    var noBtn=$('slotNoMatchBtn'); if(noBtn) noBtn.style.display='none';
+    var banner=$('slotBanner');
+    if(banner){ banner.className='slot-banner waiting'; banner.textContent='🎰 滾動中…'; }
+
+    var reelZH=$('reelZH'), reelEN=$('reelEN');
+    var itemZH=$('reelZHItem'), itemEN=$('reelENItem');
+    if(reelZH) reelZH.classList.add('spinning');
+    if(reelEN) reelEN.classList.add('spinning');
+
+    // Spin random flickers
+    var spinWords=slotWords;
+    var spinInterval=setInterval(function(){
+      var rz=spinWords[Math.floor(Math.random()*spinWords.length)];
+      var re=spinWords[Math.floor(Math.random()*spinWords.length)];
+      if(itemZH) itemZH.textContent=rz.zh;
+      if(itemEN) itemEN.textContent=re.en;
+    },80);
+
+    setTimeout(function(){
+      clearInterval(spinInterval);
+      // Pick next from queue
+      var pair=slotState.queue.shift();
+      slotState.currentZH=pair.zh;
+      slotState.currentEN=pair.en;
+      slotState.isMatch=pair.match;
+      slotState.round++;
+
+      if(reelZH){ reelZH.classList.remove('spinning'); reelZH.classList.add('landed'); }
+      if(reelEN){ reelEN.classList.remove('spinning'); reelEN.classList.add('landed'); }
+      if(itemZH) itemZH.textContent=pair.zh;
+      if(itemEN) itemEN.textContent=pair.en;
+
+      if(banner){ banner.className='slot-banner waiting'; banner.textContent='⬆️ 這兩個配對正確嗎？'; }
+      slotUpdateHUD();
+
+      var mb=$('slotMatchBtn'), nb=$('slotNoMatchBtn');
+      if(mb) mb.style.display='inline-flex';
+      if(nb) nb.style.display='inline-flex';
+      slotState.spinning=false;
+      window.speak(pair.en);
+    }, 1400);
+  };
+
+  window.slotAnswer = function(userSaysMatch){
+    if(slotState.answered || slotState.spinning) return;
+    slotState.answered=true;
+
+    var correct=(userSaysMatch===slotState.isMatch);
+    var banner=$('slotBanner');
+    var reelZH=$('reelZH'), reelEN=$('reelEN');
+
+    if(reelZH) reelZH.classList.remove('landed');
+    if(reelEN) reelEN.classList.remove('landed');
+
+    var correctEN='';
+    slotWords.forEach(function(w){ if(w.zh===slotState.currentZH) correctEN=w.en; });
+
+    if(correct){
+      slotState.score+=slotState.isMatch?2:1;
+      slotState.coins+=slotState.isMatch?3:2;
+      slotState.streak++;
+      var bonus=slotState.streak>=3?' 🔥 連對獎勵 +1！':'';
+      if(slotState.streak>=3) slotState.score+=1;
+      if(banner){
+        banner.className='slot-banner correct';
+        banner.innerHTML=slotState.isMatch
+          ? '🎉 正確！'+slotState.currentZH+' = '+slotState.currentEN+bonus
+          : '🎉 答對！'+slotState.currentZH+' ≠ '+slotState.currentEN+'，正確是 '+correctEN+bonus;
+      }
+      window.showToast('✅ 答對！+硬幣');
+    } else {
+      slotState.coins=Math.max(0,slotState.coins-1);
+      slotState.streak=0;
+      if(banner){
+        banner.className='slot-banner wrong';
+        banner.innerHTML=slotState.isMatch
+          ? '❌ 答錯了！'+slotState.currentZH+' 其實 = '+slotState.currentEN
+          : '❌ 答錯了！'+slotState.currentZH+' = '+correctEN+'，不是 '+slotState.currentEN;
+      }
+      window.showToast('❌ 答錯，失去一枚硬幣');
+    }
+
+    slotUpdateHUD();
+
+    var mb=$('slotMatchBtn'), nb=$('slotNoMatchBtn'), pb=$('slotPullBtn');
+    if(mb) mb.style.display='none';
+    if(nb) nb.style.display='none';
+
+    // Check end condition
+    if(slotState.coins<=0 || slotState.round>=12){
+      setTimeout(slotFinish, 1200);
+    } else {
+      setTimeout(function(){
+        if(pb) pb.style.display='inline-flex';
+        if(banner){ banner.className='slot-banner waiting'; banner.textContent='🪙 按「拉霸！」繼續'; }
+      }, 1600);
+    }
+  };
+
+  function slotFinish(){
+    slotState.done=true;
+    var go=$('slotGameover'); if(go) go.style.display='block';
+    var emoji=$('slotGameoverEmoji'), title=$('slotGameoverTitle'), msg=$('slotGameoverMsg');
+    var s=slotState.score;
+    if(s>=18){ if(emoji) emoji.textContent='🏆'; if(title) title.textContent='超級單字王！'; }
+    else if(s>=12){ if(emoji) emoji.textContent='🥇'; if(title) title.textContent='非常厲害！'; }
+    else if(s>=7){ if(emoji) emoji.textContent='🥈'; if(title) title.textContent='不錯！繼續練！'; }
+    else { if(emoji) emoji.textContent='💪'; if(title) title.textContent='加油！再試一次！'; }
+    if(msg) msg.innerHTML='最終得分：<b style="color:#fbbf24;font-size:26px">'+s+'</b> 分<br>完成 '+slotState.round+' 題｜連對最高：'+slotState.streak;
+    window.showToast('🎰 遊戲結束！得了 '+s+' 分！', 3000);
+  }
+
+  window.slotReset = function(){
+    slotState={coins:10,score:0,streak:0,round:0,spinning:false,answered:false,currentZH:null,currentEN:null,isMatch:null,queue:[],done:false};
+    var go=$('slotGameover'); if(go) go.style.display='none';
+    var banner=$('slotBanner'); if(banner){banner.className='slot-banner waiting';banner.textContent='按「拉霸！」開始遊戲';}
+    var pb=$('slotPullBtn'); if(pb) pb.style.display='inline-flex';
+    var mb=$('slotMatchBtn'),nb=$('slotNoMatchBtn');
+    if(mb) mb.style.display='none'; if(nb) nb.style.display='none';
+    var zh=$('reelZHItem'),en=$('reelENItem');
+    if(zh) zh.textContent='🎰'; if(en) en.textContent='🎰';
+    var rz=$('reelZH'),re=$('reelEN');
+    if(rz){rz.classList.remove('spinning','landed');}
+    if(re){re.classList.remove('spinning','landed');}
+    slotUpdateHUD();
+  };
+
+  // Init on load
+  document.addEventListener('DOMContentLoaded', function(){
+    slotUpdateHUD();
+    var banner=$('slotBanner'); if(banner){banner.className='slot-banner waiting';banner.textContent='按「拉霸！」開始遊戲';}
+  });
+
+  // ═══════════════════════════════════════════
+  // ─── WHACK-A-MOLE GAME ───
+  // ═══════════════════════════════════════════
+  var whackWords = [
+    {en:'watch',      zh:'手錶'},
+    {en:'jacket',     zh:'外套'},
+    {en:'umbrella',   zh:'雨傘'},
+    {en:'smartphone', zh:'手機'},
+    {en:'water bottle',zh:'水壺'},
+    {en:'keys',       zh:'鑰匙'},
+    {en:'glasses',    zh:'眼鏡'},
+    {en:'backpack',   zh:'後背包'}
+  ];
+
+  // Each question lasts exactly WHACK_Q_SEC seconds before auto-advancing
+  var WHACK_Q_SEC = 5;
+  var WHACK_TOTAL_SEC = 30; // total game time (must be multiple of WHACK_Q_SEC)
+
+  var whackState = {
+    running: false,
+    score: 0, lives: 3, streak: 0,
+    timeLeft: WHACK_TOTAL_SEC,   // overall countdown
+    qTimeLeft: WHACK_Q_SEC,      // per-question countdown
+    target: null,
+    mainTimer: null,   // ticks every second (one interval, nothing else)
+    answered: false    // did player already click this question?
+  };
+
+  function whackRender(){
+    var s=$('whackScore');    if(s)  s.textContent = whackState.score;
+    var l=$('whackLives');    if(l)  l.textContent = whackState.lives;
+    var st=$('whackStreak');  if(st) st.textContent = whackState.streak>1 ? whackState.streak+'🔥' : whackState.streak;
+    var t=$('whackTime');     if(t)  t.textContent = whackState.qTimeLeft;
+    var tt=$('whackTotalTime');if(tt) tt.textContent = whackState.timeLeft;
+    var tb=$('whackTimerBar');
+    // Progress bar tracks total 30s countdown
+    if(tb) tb.style.width = (whackState.timeLeft / WHACK_TOTAL_SEC * 100) + '%';
+  }
+
+  function whackShowCells(){
+    var cells = $all('.whack-cell');
+    cells.forEach(function(c, i){
+      var w = whackWords[i];
+      c.dataset.word = w.en;
+      c.textContent  = w.en;
+      c.classList.remove('hidden','hit-correct','hit-wrong','popping');
+      c.style.opacity = '';
+      c.style.pointerEvents = '';
+    });
+    var idx = Math.floor(Math.random() * whackWords.length);
+    whackState.target   = whackWords[idx].en;
+    whackState.answered = false;
+    var q = $('whackQuestion');
+    if(q) q.textContent = '👆 點：' + whackWords[idx].zh;
+    cells.forEach(function(c, i){
+      setTimeout(function(){ c.classList.add('popping'); }, i * 30);
+    });
+  }
+
+  window.startWhack = function(){
+    // Clear any previous timer
+    if(whackState.mainTimer) clearInterval(whackState.mainTimer);
+
+    whackState = {
+      running: true,
+      score: 0, lives: 3, streak: 0,
+      timeLeft: WHACK_TOTAL_SEC,
+      qTimeLeft: WHACK_Q_SEC,
+      target: null,
+      mainTimer: null,
+      answered: false
+    };
+
+    var btn = $('whackStartBtn'); if(btn) btn.textContent = '⏳ 遊戲中…';
+    var res = $('whackResult');   if(res){ res.classList.remove('show'); res.innerHTML=''; }
+    whackRender();
+    whackShowCells();
+
+    // ONE interval that does everything
+    whackState.mainTimer = setInterval(function(){
+      if(!whackState.running) return;
+
+      whackState.timeLeft  -= 1;
+      whackState.qTimeLeft -= 1;
+      whackRender();
+
+      // Overall game over
+      if(whackState.timeLeft <= 0){
+        whackEndGame();
+        return;
+      }
+
+      // Per-question timeout — auto-advance, no penalty
+      if(whackState.qTimeLeft <= 0){
+        whackState.qTimeLeft = WHACK_Q_SEC;
+        whackState.streak = 0;  // missed = break streak
+        whackRender();
+        whackShowCells();       // new question, same cells
+      }
+    }, 1000);
+  };
+
+  window.resetWhack = function(){
+    if(whackState.mainTimer) clearInterval(whackState.mainTimer);
+    whackState = {running:false,score:0,lives:3,streak:0,timeLeft:WHACK_TOTAL_SEC,qTimeLeft:WHACK_Q_SEC,target:null,mainTimer:null,answered:false};
+    var btn=$('whackStartBtn'); if(btn) btn.textContent='🎯 開始打地鼠！';
+    var q=$('whackQuestion');   if(q)   q.textContent='按「開始」來玩！';
+    var res=$('whackResult');   if(res){ res.classList.remove('show'); res.innerHTML=''; }
+    $all('.whack-cell').forEach(function(c){ c.classList.add('hidden'); c.classList.remove('hit-correct','hit-wrong','popping'); });
+    whackRender();
+  };
+
+  function whackEndGame(){
+    clearInterval(whackState.mainTimer);
+    whackState.running = false;
+    var btn=$('whackStartBtn'); if(btn) btn.textContent='🎯 再玩一次！';
+    var q=$('whackQuestion');   if(q)   q.textContent='⏱ 時間到！';
+    $all('.whack-cell').forEach(function(c){ c.classList.add('hidden'); });
+    var res=$('whackResult');
+    var msg='';
+    if(whackState.score>=12)     msg='🏆 超級偵探！'+whackState.score+' 分！你太厲害了！';
+    else if(whackState.score>=7) msg='🎉 很棒！得了 '+whackState.score+' 分！再練習更高分！';
+    else if(whackState.score>=3) msg='👍 不錯！'+whackState.score+' 分。下次會更好！';
+    else                          msg='💪 加油！得了 '+whackState.score+' 分。繼續練習單字！';
+    if(res){ res.innerHTML=msg; res.classList.add('show'); }
+    window.showToast('🎯 得分：'+whackState.score, 3000);
+  }
+
+  // Setup whack cell click handlers
+  document.addEventListener('DOMContentLoaded', function(){
+    $all('.whack-cell').forEach(function(cell){
+      cell.addEventListener('click', function(){
+        if(!whackState.running || !whackState.target || whackState.answered) return;
+        var cellWord = cell.dataset.word || '';
+        if(cellWord === whackState.target){
+          whackState.answered = true;
+          whackState.score   += 1;
+          whackState.streak  += 1;
+          if(whackState.streak >= 3) window.showToast('🔥 連擊 '+whackState.streak+'！太強了！');
+          else window.showToast('✅ 答對！+1');
+          cell.classList.add('hit-correct');
+          window.speak(whackState.target);
+          // Reset per-question timer so next question starts on a clean 4s boundary
+          whackState.qTimeLeft = WHACK_Q_SEC;
+          // Show feedback briefly then advance
+          setTimeout(function(){
+            if(whackState.running) whackShowCells();
+          }, 700);
+        } else {
+          whackState.lives  -= 1;
+          whackState.streak  = 0;
+          window.showToast('❌ 不對！剩 '+whackState.lives+' 命');
+          cell.classList.add('hit-wrong');
+          setTimeout(function(){ cell.classList.remove('hit-wrong'); }, 400);
+          if(whackState.lives <= 0){ whackEndGame(); }
+        }
+        whackRender();
+      });
+    });
+  });
+
+  // ═══════════════════════════════════════════
+  // ─── SENTENCE SCRAMBLE ───
+  // ═══════════════════════════════════════════
+  var scrambleData = [
+    {zh:'這是誰的外套？', words:['Whose','jacket','is','it','?'], answer:'Whose jacket is it ?'},
+    {zh:'這是 Kevin 的外套。', words:["It's","Kevin's","jacket",'.'], answer:"It's Kevin's jacket ."},
+    {zh:'這些是誰的鑰匙？', words:['Whose','keys','are','they','?'], answer:'Whose keys are they ?'},
+    {zh:'它們是媽媽的鑰匙。', words:["They're","Mom's","keys",'.'], answer:"They're Mom's keys ."},
+    {zh:'這是誰的手錶？', words:['Whose','watch','is','it','?'], answer:'Whose watch is it ?'},
+    {zh:'這是 Amy 的雨傘。', words:["It's","Amy's","umbrella",'.'], answer:"It's Amy's umbrella ."},
+    {zh:'這些是誰的眼鏡？', words:['Whose','glasses','are','they','?'], answer:'Whose glasses are they ?'},
+    {zh:'它們是爸爸的眼鏡。', words:["They're","Dad's","glasses",'.'], answer:"They're Dad's glasses ."}
+  ];
+  var scrambleIndex=0, scrambleCorrect=0, scrambleTotalDone=0;
+  var scrambleUserAnswer=[];
+
+  function scrambleRenderDots(){
+    var dots=$('scrambleDots'); if(!dots) return;
+    dots.innerHTML='';
+    scrambleData.forEach(function(d,i){
+      var dot=document.createElement('div');
+      dot.className='scramble-dot'+(i<scrambleTotalDone?' done':i===scrambleIndex?' current':'');
+      dots.appendChild(dot);
+    });
+  }
+
+  function scrambleShuffleArray(arr){
+    var a=arr.slice();
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+    return a;
+  }
+
+  function scrambleRender(){
+    var idx=scrambleIndex%scrambleData.length;
+    var d=scrambleData[idx];
+    scrambleUserAnswer=[];
+    var hint=$('scrambleZhHint'); if(hint) hint.textContent='🀄 '+d.zh;
+    var ansZone=$('scrambleAnswer'); if(ansZone) ansZone.innerHTML='';
+    var result=$('scrambleResult'); if(result){result.classList.remove('show','correct','wrong');result.innerHTML='';}
+    // Shuffle words into bank
+    var bank=$('scrambleBank'); if(!bank) return;
+    bank.innerHTML='';
+    var shuffled=scrambleShuffleArray(d.words);
+    shuffled.forEach(function(w){
+      var el=document.createElement('div');
+      el.className='scramble-word';
+      el.textContent=w;
+      el.dataset.word=w;
+      el.addEventListener('click',function(){
+        scrambleUserAnswer.push(w);
+        el.classList.add('in-answer');
+        el.style.order='99';
+        var az=$('scrambleAnswer'); if(az){
+          var chip=document.createElement('div');
+          chip.className='scramble-word in-answer';
+          chip.textContent=w;
+          chip.dataset.word=w;
+          chip.addEventListener('click',function(){
+            // Remove from answer
+            var pos=scrambleUserAnswer.indexOf(w);
+            if(pos>-1) scrambleUserAnswer.splice(pos,1);
+            chip.remove();
+            el.classList.remove('in-answer');
+            el.style.order='';
+            if(az.children.length===0) az.classList.remove('has-words');
+            var res=$('scrambleResult'); if(res){res.classList.remove('show','correct','wrong');res.innerHTML='';}
+          });
+          az.appendChild(chip);
+          az.classList.add('has-words');
+        }
+      });
+      bank.appendChild(el);
+    });
+    scrambleRenderDots();
+  }
+
+  window.checkScramble = function(){
+    var idx=scrambleIndex%scrambleData.length;
+    var d=scrambleData[idx];
+    var userStr=scrambleUserAnswer.join(' ');
+    var res=$('scrambleResult');
+    scrambleTotalDone=Math.max(scrambleTotalDone,scrambleIndex+1);
+    if(userStr===d.answer){
+      scrambleCorrect+=1;
+      if(res){res.innerHTML='🎉 完全正確！<b>'+d.answer+'</b>';res.className='scramble-result show correct';}
+      window.showToast('✅ 句子重組成功！🏅');
+      window.speak(d.answer.replace(/[.?]/g,''));
+    } else if(scrambleUserAnswer.length===0){
+      window.showToast('請先點選單字排列！');
+      return;
+    } else {
+      if(res){res.innerHTML='❌ 再試試看！正確：<b>'+d.answer+'</b>';res.className='scramble-result show wrong';}
+      window.showToast('❌ 不對，看看正確答案！');
+    }
+    var ss=$('scrambleScore'); if(ss) ss.textContent=scrambleCorrect;
+    var st=$('scrambleTotal'); if(st) st.textContent=scrambleTotalDone;
+    scrambleRenderDots();
+  };
+
+  window.clearScramble = function(){
+    scrambleUserAnswer=[];
+    var az=$('scrambleAnswer'); if(az){az.innerHTML='';az.classList.remove('has-words');}
+    var res=$('scrambleResult'); if(res){res.classList.remove('show','correct','wrong');res.innerHTML='';}
+    // Un-select all bank words
+    $all('.scramble-word:not(.in-answer)','#scrambleBank')||$all('#scrambleBank .scramble-word').forEach(function(w){w.classList.remove('in-answer');w.style.order='';});
+    scrambleRender();
+  };
+
+  window.nextScramble = function(){
+    scrambleIndex=(scrambleIndex+1)%scrambleData.length;
+    scrambleRender();
+    window.showToast('➡️ 下一題！');
+  };
+
+  // ═══════════════════════════════════════════
+  // ─── LOST & FOUND REPORT (clue-based) ───
+  // ═══════════════════════════════════════════
+  var reportClues = [
+    {zh:'Amy 在公園長椅上留下了她的雨傘。\n（一個東西 / Amy / umbrella）', item:'umbrella', owner:'Amy', plural:false},
+    {zh:'Mom 的鑰匙掉在教室地板上了。\n（很多東西 / Mom / keys）', item:'keys', owner:'Mom', plural:true},
+    {zh:'Kevin 把外套忘在公車上了。\n（一個東西 / Kevin / jacket）', item:'jacket', owner:'Kevin', plural:false},
+    {zh:'Dad 的眼鏡放在圖書館的桌子上。\n（很多東西 / Dad / glasses）', item:'glasses', owner:'Dad', plural:true},
+    {zh:'Boka 的水壺在操場被撿到。\n（一個東西 / Boka / water bottle）', item:'water bottle', owner:'Boka', plural:false},
+    {zh:'Amy 的後背包遺失在體育館。\n（一個東西 / Amy / backpack）', item:'backpack', owner:'Amy', plural:false},
+    {zh:'Ben 的手機在走廊被發現。\n（一個東西 / Ben / smartphone）', item:'smartphone', owner:'Ben', plural:false},
+    {zh:'Kevin 的手錶在游泳池旁邊。\n（一個東西 / Kevin / watch）', item:'watch', owner:'Kevin', plural:false},
+  ];
+  var currentClue = null;
+  var reportSpeakText = '';
+
+  var blankCycles = {
+    items:    ['watch','jacket','keys','glasses','umbrella','backpack','water bottle','smartphone'],
+    verbs:    ['is it','are they'],
+    pronouns: ["It's","They're"],
+    owners:   ['Kevin','Amy','Boka','Mom','Dad','Ben'],
+  };
+  var blankState = {blankItem:0, blankVerb:0, blankPronoun:0, blankOwner:0, blankItemA:0};
+  // Track whether each blank has been touched
+  var blankTouched = {blankItem:false, blankVerb:false, blankPronoun:false, blankOwner:false, blankItemA:false};
+
+  window.cycleBlank = function(blankId, cycleKey){
+    var arr = blankCycles[cycleKey];
+    blankState[blankId] = (blankState[blankId]+1) % arr.length;
+    blankTouched[blankId] = true;
+    var el = document.getElementById(blankId);
+    if(el){
+      el.textContent = arr[blankState[blankId]];
+      el.classList.add('filled');
+      el.classList.remove('wrong-blank');
+    }
+  };
+
+  window.drawClue = function(){
+    var prev = currentClue, guard=0;
+    do{ currentClue = reportClues[Math.floor(Math.random()*reportClues.length)]; guard++; }
+    while(currentClue===prev && reportClues.length>1 && guard<10);
+
+    var box = document.getElementById('reportClueBox');
+    if(box) box.innerHTML = currentClue.zh.replace(/\n/g,'<br>');
+
+    // Reset blanks
+    blankState = {blankItem:0, blankVerb:0, blankPronoun:0, blankOwner:0, blankItemA:0};
+    blankTouched = {blankItem:false, blankVerb:false, blankPronoun:false, blankOwner:false, blankItemA:false};
+    ['blankItem','blankVerb','blankPronoun','blankOwner','blankItemA'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el){ el.textContent='___'; el.className='report-blank'; }
+    });
+    var fb=document.getElementById('reportFeedback'); if(fb) fb.style.display='none';
+    var stamp=document.getElementById('reportStamp'); if(stamp) stamp.classList.remove('show');
+    var speakBtn=document.getElementById('reportSpeakBtn'); if(speakBtn) speakBtn.style.display='none';
+    reportSpeakText='';
+
+    // Enable form
+    var form=document.getElementById('reportForm');
+    if(form){ form.style.opacity='1'; form.style.pointerEvents=''; }
+    window.showToast('🔍 線索出現！根據線索填寫報告！');
+  };
+
+  window.checkReport = function(){
+    if(!currentClue){ window.showToast('先按「抽線索」！'); return; }
+    var itemEl   = document.getElementById('blankItem');
+    var verbEl   = document.getElementById('blankVerb');
+    var pronounEl= document.getElementById('blankPronoun');
+    var ownerEl  = document.getElementById('blankOwner');
+    var itemAEl  = document.getElementById('blankItemA');
+
+    var userItem    = blankTouched.blankItem    ? blankCycles.items[blankState.blankItem]     : null;
+    var userVerb    = blankTouched.blankVerb    ? blankCycles.verbs[blankState.blankVerb]     : null;
+    var userPronoun = blankTouched.blankPronoun ? blankCycles.pronouns[blankState.blankPronoun]: null;
+    var userOwner   = blankTouched.blankOwner   ? blankCycles.owners[blankState.blankOwner]   : null;
+    var userItemA   = blankTouched.blankItemA   ? blankCycles.items[blankState.blankItemA]    : null;
+
+    var correctVerb    = currentClue.plural ? 'are they' : 'is it';
+    var correctPronoun = currentClue.plural ? "They're"  : "It's";
+
+    var errors = [];
+    function check(el, userVal, correctVal, label){
+      if(!userVal){ errors.push(label+'（還沒點）'); if(el) el.classList.add('wrong-blank'); return; }
+      if(userVal !== correctVal){ errors.push(label); if(el) el.classList.add('wrong-blank'); }
+      else { if(el){ el.classList.remove('wrong-blank'); el.classList.add('filled'); } }
+    }
+    check(itemEl,    userItem,    currentClue.item,    '失物單字');
+    check(verbEl,    userVerb,    correctVerb,         'is it / are they');
+    check(pronounEl, userPronoun, correctPronoun,      "It's / They're");
+    check(ownerEl,   userOwner,   currentClue.owner,   '失主姓名');
+    check(itemAEl,   userItemA,   currentClue.item,    '回答的失物單字');
+
+    var fb=document.getElementById('reportFeedback');
+    if(errors.length===0){
+      var q = 'Whose '+currentClue.item+' '+(currentClue.plural?'are they':'is it')+'?';
+      var a = (currentClue.plural?"They're":"It's")+' '+currentClue.owner+"'s "+currentClue.item+'.';
+      reportSpeakText = q+' '+a;
+      if(fb){
+        fb.style.display='block';
+        fb.style.background='#f0fdf4';fb.style.border='2px solid var(--green)';fb.style.color='#15803d';
+        fb.innerHTML='🎉 完全正確！<br><b>'+q+'</b><br><b>'+a+'</b>';
+      }
+      var stamp=document.getElementById('reportStamp'); if(stamp) stamp.classList.add('show');
+      var speakBtn=document.getElementById('reportSpeakBtn'); if(speakBtn) speakBtn.style.display='inline-flex';
+      window.showToast('🏆 報告書完成！CASE SOLVED！', 3000);
+      window.speak(reportSpeakText);
+    } else {
+      if(fb){
+        fb.style.display='block';
+        fb.style.background='#fff1f2';fb.style.border='2px solid var(--red)';fb.style.color='#be123c';
+        fb.innerHTML='❌ 有錯誤：'+errors.join('、')+'<br>紅色空格再點一點選！';
+      }
+      window.showToast('❌ '+errors.length+' 個錯誤，繼續修改！');
+    }
+  };
+
+  window.speakReport = function(){ if(reportSpeakText) window.speak(reportSpeakText); };
+
+  window.resetReport = function(){
+    currentClue=null; reportSpeakText='';
+    blankState={blankItem:0,blankVerb:0,blankPronoun:0,blankOwner:0,blankItemA:0};
+    blankTouched={blankItem:false,blankVerb:false,blankPronoun:false,blankOwner:false,blankItemA:false};
+    var box=document.getElementById('reportClueBox'); if(box) box.textContent='按「抽線索」開始任務！';
+    ['blankItem','blankVerb','blankPronoun','blankOwner','blankItemA'].forEach(function(id){
+      var el=document.getElementById(id); if(el){el.textContent='___';el.className='report-blank';}
+    });
+    var fb=document.getElementById('reportFeedback'); if(fb) fb.style.display='none';
+    var stamp=document.getElementById('reportStamp'); if(stamp) stamp.classList.remove('show');
+    var speakBtn=document.getElementById('reportSpeakBtn'); if(speakBtn) speakBtn.style.display='none';
+    var form=document.getElementById('reportForm'); if(form){form.style.opacity='.45';form.style.pointerEvents='none';}
+  };
+
+  // Init scramble on load
+  document.addEventListener('DOMContentLoaded', function(){
+    if(document.getElementById('scrambleBank')) scrambleRender();
+  });
+
+  // ─── FINAL ───
+  window.showFinal = function(){
+    var badge=$('finalBadge');
+    if(badge){ badge.style.display='block'; badge.scrollIntoView({behavior:'smooth', block:'center'}); }
+    window.speak('Congratulations! Mission complete! You are a lost and found detective!');
+    window.showToast('🏆 任務完成！太棒了！', 4000);
+  };
+
+  document.addEventListener('DOMContentLoaded', function(){
+    window.initDrag();
+    window.renderQuiz();
+    updateProgress();
+    window.showToast('✅ 互動功能已載入');
+  });
+})();
+
+</script>
+</body>
+</html>
